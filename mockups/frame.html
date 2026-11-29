@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Noto+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --band: rgba(0,0,0,0.6);
+    --jp-size: 56px;
+    --kr-size: 44px;
+    --c-hero: #4a8fd8;
+    --c-clerk: #3fa66b;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  .stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  .layer { position: absolute; inset: 0; }
+
+  /* characters */
+  .sprite { position: absolute; bottom: 0; width: 600px; height: 860px;
+            transition: none; transform-origin: 50% 100%; }
+  .sprite.left  { left: 170px; }
+  .sprite.right { right: 170px; }
+  .sprite.idle  { filter: saturate(0.4) brightness(0.93); }
+  .sprite.talk  { transform: scale(1.04); filter: drop-shadow(0 0 18px rgba(255,255,255,0.35)); }
+
+  /* location tag */
+  .loc { position: absolute; top: 48px; left: 56px; }
+  .band { display: inline; background: var(--band); color: #fff;
+          padding: 6px 22px; border-radius: 10px;
+          box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .loc .band { font: 700 34px/1.9 'Noto Sans JP', 'Noto Sans KR', sans-serif; }
+  .loc .kr { font-family: 'Noto Sans KR', sans-serif; font-weight: 500; opacity: .9; }
+
+  /* subtitles */
+  .subs { position: absolute; left: 50%; transform: translateX(-50%);
+          bottom: 110px; width: 1500px; text-align: center; }
+  .subs .jp { font: 700 var(--jp-size)/1.75 'Noto Sans JP', sans-serif; letter-spacing: .02em; }
+  .subs .kr { font: 500 var(--kr-size)/1.75 'Noto Sans KR', sans-serif; margin-top: 6px; }
+  .subs .line { display: block; }
+
+  /* opening title */
+  .title { position: absolute; left: 50%; transform: translateX(-50%);
+           bottom: 150px; width: 1600px; text-align: center; }
+  .chip { display: inline-block; background: #e8a33d; color: #1d1d1d;
+          font: 900 34px/1 'Noto Sans JP', sans-serif; padding: 14px 28px;
+          border-radius: 999px; margin-bottom: 26px; }
+  .title .jp { font: 900 84px/1.6 'Noto Sans JP', sans-serif; }
+  .title .kr { font: 700 52px/1.7 'Noto Sans KR', sans-serif; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+
+<!-- reusable SVG pieces -->
+<template id="bg-store">
+<svg class="layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7f5ef"/><stop offset="1" stop-color="#e6e2d8"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9d8d3"/><stop offset="1" stop-color="#bdbcb6"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9b98c"/><stop offset="1" stop-color="#b8925f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#wall)"/>
+  <rect y="0" width="1920" height="70" fill="#ecebe6"/>
+  <g id="lights"></g>
+  <g id="shelves"></g>
+  <rect y="690" width="1920" height="390" fill="url(#floor)"/>
+  <!-- counter -->
+  <rect x="0" y="700" width="1920" height="46" fill="url(#wood)"/>
+  <rect x="0" y="746" width="1920" height="334" fill="#7d8a96"/>
+  <rect x="0" y="746" width="1920" height="10" fill="#000" opacity=".12"/>
+  <!-- register & items on counter -->
+  <rect x="840" y="610" width="240" height="96" rx="12" fill="#3b4148"/>
+  <rect x="868" y="626" width="120" height="44" rx="6" fill="#9fd3c7"/>
+  <rect x="1000" y="630" width="56" height="56" rx="8" fill="#2a2f35"/>
+  <rect x="1300" y="660" width="170" height="44" rx="8" fill="#f2efe6" stroke="#cfc8b6" stroke-width="3"/>
+  <rect x="1312" y="668" width="146" height="28" rx="5" fill="#e9b46a"/>
+</svg>
+</template>
+
+<template id="bg-street">
+<svg class="layer" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f2a4d"/><stop offset=".65" stop-color="#5b4a77"/><stop offset="1" stop-color="#e0906a"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a4a55"/><stop offset="1" stop-color="#26262e"/>
+    </linearGradient>
+    <radialGradient id="spill" cx="0.5" cy="0" r="1">
+      <stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <!-- distant buildings -->
+  <g fill="#2a2840">
+    <rect x="0" y="300" width="260" height="500"/><rect x="250" y="380" width="200" height="420"/>
+    <rect x="1500" y="260" width="240" height="540"/><rect x="1730" y="340" width="190" height="460"/>
+  </g>
+  <g fill="#f3d48a" opacity=".7">
+    <rect x="40" y="340" width="30" height="40"/><rect x="120" y="420" width="30" height="40"/><rect x="300" y="430" width="26" height="36"/>
+    <rect x="1540" y="320" width="30" height="40"/><rect x="1640" y="400" width="30" height="40"/><rect x="1780" y="380" width="26" height="36"/>
+  </g>
+  <!-- store building -->
+  <rect x="440" y="250" width="1070" height="560" fill="#ece9e1"/>
+  <rect x="440" y="250" width="1070" height="60" fill="#d8d4c9"/>
+  <!-- sign band, no text / no logo -->
+  <rect x="440" y="330" width="1070" height="86" fill="#2f5d73"/>
+  <rect x="440" y="416" width="1070" height="12" fill="#a9c7d3"/>
+  <!-- glass front -->
+  <rect x="490" y="450" width="970" height="360" fill="#fff8df"/>
+  <g fill="#d9cfb2">
+    <rect x="520" y="500" width="300" height="14"/><rect x="520" y="580" width="300" height="14"/><rect x="520" y="660" width="300" height="14"/>
+    <rect x="1130" y="500" width="300" height="14"/><rect x="1130" y="580" width="300" height="14"/><rect x="1130" y="660" width="300" height="14"/>
+  </g>
+  <g id="goods"></g>
+  <!-- door -->
+  <rect x="880" y="470" width="190" height="340" fill="#fffdf2" stroke="#9a978e" stroke-width="8"/>
+  <line x1="975" y1="470" x2="975" y2="810" stroke="#9a978e" stroke-width="6"/>
+  <g stroke="#8c8a83" stroke-width="10">
+    <line x1="490" y1="450" x2="490" y2="810"/><line x1="1460" y1="450" x2="1460" y2="810"/>
+  </g>
+  <!-- ground -->
+  <rect y="810" width="1920" height="270" fill="url(#road)"/>
+  <ellipse cx="975" cy="830" rx="760" ry="120" fill="url(#spill)"/>
+  <!-- hero, back view walking toward the store -->
+  <g transform="translate(1540 520)">
+    <ellipse cx="100" cy="545" rx="120" ry="16" fill="#000" opacity=".35"/>
+    <rect x="58" y="330" width="36" height="210" rx="14" fill="#33384d"/>
+    <rect x="106" y="330" width="36" height="210" rx="14" fill="#33384d"/>
+    <path d="M20,350 C14,220 40,150 100,150 C160,150 186,220 180,350 Z" fill="#9aa0a7"/>
+    <rect x="4" y="180" width="34" height="150" rx="17" fill="#8f949b" transform="rotate(8 21 180)"/>
+    <rect x="162" y="180" width="34" height="150" rx="17" fill="#8f949b" transform="rotate(-8 179 180)"/>
+    <rect x="84" y="112" width="32" height="44" rx="10" fill="#e9c3ab"/>
+    <circle cx="100" cy="78" r="60" fill="#1d1d24"/>
+  </g>
+</svg>
+</template>
+
+<template id="hero">
+<svg class="sprite" viewBox="0 0 600 860" xmlns="http://www.w3.org/2000/svg">
+  <path d="M40,860 C40,600 140,500 300,500 C460,500 560,600 560,860 Z" fill="#a9aeb5"/>
+  <path d="M230,500 L300,560 L370,500 Z" fill="#ffffff"/>
+  <path d="M230,500 C250,520 350,520 370,500" fill="none" stroke="#8d9299" stroke-width="10"/>
+  <rect x="262" y="420" width="76" height="96" rx="20" fill="#f1cdb6"/>
+  <ellipse cx="300" cy="330" rx="118" ry="134" fill="#f6d8c4"/>
+  <path d="M178,330 C168,205 238,176 300,176 C372,176 438,206 424,330 C416,282 390,252 352,244 C312,262 250,262 214,252 C192,270 184,296 178,330 Z" fill="#1f1f27"/>
+  <ellipse cx="252" cy="338" rx="11" ry="15" fill="#2b2b33"/>
+  <ellipse cx="348" cy="338" rx="11" ry="15" fill="#2b2b33"/>
+  <path d="M232,308 Q252,300 272,308" stroke="#2b2b33" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M328,308 Q348,300 368,308" stroke="#2b2b33" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="300" cy="408" rx="20" ry="13" fill="#b5524a" class="mouth-open"/>
+  <path d="M276,404 Q300,420 324,404" stroke="#a5534a" stroke-width="6" fill="none" stroke-linecap="round" class="mouth-closed"/>
+  <ellipse cx="222" cy="384" rx="20" ry="10" fill="#f2a9a0" opacity=".45"/>
+  <ellipse cx="378" cy="384" rx="20" ry="10" fill="#f2a9a0" opacity=".45"/>
+</svg>
+</template>
+
+<template id="clerk">
+<svg class="sprite" viewBox="0 0 600 860" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="stripe" width="40" height="40" patternUnits="userSpaceOnUse">
+      <rect width="40" height="40" fill="#eef3f8"/><rect width="40" height="14" fill="#5b8fc7"/>
+    </pattern>
+  </defs>
+  <path d="M40,860 C40,600 140,500 300,500 C460,500 560,600 560,860 Z" fill="url(#stripe)"/>
+  <path d="M170,600 L430,600 L470,860 L130,860 Z" fill="#3fa66b"/>
+  <path d="M200,600 L230,520 M400,600 L370,520" stroke="#3fa66b" stroke-width="22"/>
+  <rect x="262" y="420" width="76" height="96" rx="20" fill="#f1cdb6"/>
+  <ellipse cx="300" cy="330" rx="114" ry="130" fill="#f6d8c4"/>
+  <path d="M182,350 C164,214 236,180 300,180 C368,180 440,214 420,350 C414,300 398,262 362,248 C330,272 250,270 222,254 C196,272 186,304 182,350 Z" fill="#6b4a33"/>
+  <ellipse cx="254" cy="340" rx="11" ry="15" fill="#2b2b33"/>
+  <ellipse cx="346" cy="340" rx="11" ry="15" fill="#2b2b33"/>
+  <path d="M236,312 Q254,306 272,312" stroke="#4a3426" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M328,312 Q346,306 364,312" stroke="#4a3426" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <ellipse cx="300" cy="408" rx="20" ry="13" fill="#b5524a" class="mouth-open"/>
+  <path d="M276,404 Q300,420 324,404" stroke="#a5534a" stroke-width="6" fill="none" stroke-linecap="round" class="mouth-closed"/>
+  <ellipse cx="224" cy="386" rx="20" ry="10" fill="#f2a9a0" opacity=".45"/>
+  <ellipse cx="376" cy="386" rx="20" ry="10" fill="#f2a9a0" opacity=".45"/>
+</svg>
+</template>
+
+<script>
+  // seeded random so the mockup is stable
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const palette = ['#e9b46a','#d96c5f','#6fb1d9','#8cc47a','#f2d16b','#c98bd1','#f19a6b','#7fc8b9','#f4f4f4'];
+  const NS = 'http://www.w3.org/2000/svg';
+  const rect = (g, x, y, w, h, fill, rx = 4) => {
+    const r = document.createElementNS(NS, 'rect');
+    Object.entries({ x, y, width: w, height: h, fill, rx }).forEach(([k, v]) => r.setAttribute(k, v));
+    g.appendChild(r);
+  };
+
+  function storeBg(stage) {
+    stage.appendChild(document.getElementById('bg-store').content.cloneNode(true));
+    const lights = stage.querySelector('#lights');
+    for (let x = 120; x < 1920; x += 420) { rect(lights, x, 18, 260, 18, '#ffffff', 9); rect(lights, x - 40, 36, 340, 120, 'url(#glow)', 0); }
+    const sh = stage.querySelector('#shelves');
+    rect(sh, 60, 170, 1800, 520, '#d9d5cb', 8);
+    for (let row = 0; row < 4; row++) {
+      const y = 190 + row * 125;
+      rect(sh, 60, y + 100, 1800, 14, '#b9b3a5', 2);
+      for (let x = 80; x < 1840;) {
+        const w = 34 + Math.floor(rnd() * 46), h = 50 + Math.floor(rnd() * 46);
+        rect(sh, x, y + 100 - h, w, h, palette[Math.floor(rnd() * palette.length)], 5);
+        x += w + 8;
+      }
+    }
+  }
+  function streetBg(stage) {
+    stage.appendChild(document.getElementById('bg-street').content.cloneNode(true));
+    const g = stage.querySelector('#goods');
+    [[520, 470], [520, 550], [520, 630], [1130, 470], [1130, 550], [1130, 630]].forEach(([x0, y0]) => {
+      for (let x = x0; x < x0 + 290;) { const w = 18 + Math.floor(rnd() * 22), h = 18 + Math.floor(rnd() * 12);
+        rect(g, x, y0 + 30 - h, w, h, palette[Math.floor(rnd() * palette.length)], 3); x += w + 6; }
+    });
+  }
+  function sprite(stage, id, side, talking) {
+    const el = document.getElementById(id).content.firstElementChild.cloneNode(true);
+    el.classList.add(side, talking ? 'talk' : 'idle');
+    el.querySelector(talking ? '.mouth-closed' : '.mouth-open').remove();
+    el.style.transform = (talking ? 'scale(1.04)' : 'scale(0.97)') + (side === 'right' ? ' scaleX(-1)' : '');
+    stage.appendChild(el);
+  }
+  const html = (s) => { const d = document.createElement('div'); d.innerHTML = s.trim(); return d.firstElementChild; };
+  const subs = (jp, kr) => html(`<div class="subs">
+      <div class="jp"><span class="band">${jp}</span></div>
+      <div class="kr"><span class="band">${kr}</span></div></div>`);
+  const loc = (jp, kr) => html(`<div class="loc"><span class="band">📍 ${jp} ・ <span class="kr">${kr}</span></span></div>`);
+
+  const frames = {
+    opening(stage) {
+      streetBg(stage);
+      stage.appendChild(html(`<div class="title">
+        <div class="chip">今日の場面</div>
+        <div class="jp"><span class="band">コンビニでお弁当を買う</span></div>
+        <div class="kr"><span class="band">편의점에서 도시락 사기</span></div></div>`));
+    },
+    clerk(stage) {
+      storeBg(stage);
+      sprite(stage, 'clerk', 'left', true);
+      sprite(stage, 'hero', 'right', false);
+      stage.appendChild(loc('コンビニ', '편의점'));
+      stage.appendChild(subs('こちらのお弁当、温めますか？', '이 도시락, 데워 드릴까요?'));
+    },
+    hero(stage) {
+      storeBg(stage);
+      sprite(stage, 'clerk', 'left', false);
+      sprite(stage, 'hero', 'right', true);
+      stage.appendChild(subs('はい、お願いします。あと、お箸を一つください。', '네, 부탁드려요. 그리고 젓가락 하나 주세요.'));
+    },
+  };
+  const name = new URLSearchParams(location.search).get('frame') || 'clerk';
+  frames[name](document.getElementById('stage'));
+  document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body>
+</html>
