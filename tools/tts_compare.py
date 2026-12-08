@@ -3,6 +3,7 @@ Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voice
        python3 tools/tts_compare.py voicevox_list   # installed VOICEVOX voices
        python3 tools/tts_compare.py audition        # sample every candidate voice into voice/audition/
        python3 tools/tts_compare.py audition_join   # join existing samples into all_<role>.mp3 + time list
+       python3 tools/tts_compare.py audition_pick   # join only the shortlist (VV_PICKS) into pick_<role>.mp3
 Output: episodes/test01_bento/voice/<engine>/NN_<speaker>.wav and dialogue_<engine>.mp3"""
 import json, re, subprocess, sys, urllib.request
 from pathlib import Path
@@ -157,11 +158,24 @@ def voicevox_audition():
     print(f'-> {d}')
     audition_join()
 
-def audition_join(gap=1.0):
+# Shortlist matched to the character sheets: not childlike, not too mature. (speaker, style)
+VV_PICKS = {
+    '준': [('剣崎雌雄', 'ノーマル'), ('雀松朱司', 'ノーマル'), ('栗田まろん', 'ノーマル'),
+           ('離途', 'ノーマル'), ('黒沢冴白', 'ノーマル')],
+    '미사키': [('No.7', 'ノーマル'), ('No.7', '読み聞かせ'), ('九州そら', 'ノーマル'), ('WhiteCUL', 'ノーマル'),
+             ('琴詠ニア', 'ノーマル'), ('東北ずん子', 'ノーマル'), ('後鬼', '人間ver.')],
+}
+
+def audition_join(gap=1.0, picks=None):
     """Join the audition samples per role into one file, with a time list to know who is who."""
     d = EP / 'voice' / 'audition'
     for role in VV_CANDIDATES:
         files = sorted(d.glob(f'{role}_*.wav'), key=lambda f: int(f.name.split('_')[1]))
+        if picks:
+            want = [f"{n}_{st}".replace('/', '_') for n, st in picks[role]]
+            files = [f for f in files if any(f.stem.split('_', 2)[2] == w or
+                                             (f.stem.split('_', 2)[2].startswith(w.split('_')[0]) and f.stem.endswith('_' + w.rsplit('_', 1)[1]))
+                                             for w in want)]
         if not files:
             continue
         args, filters, lines, t = [], [], [], 0.0
@@ -173,10 +187,11 @@ def audition_join(gap=1.0):
             args += ['-i', str(f)]
             filters.append(f'[{i}:a]aresample=24000,aformat=channel_layouts=mono,apad=pad_dur={gap}[a{i}]')
         filt = ';'.join(filters) + ';' + ''.join(f'[a{i}]' for i in range(len(files))) + f'concat=n={len(files)}:v=0:a=1[out]'
-        out = d / f'all_{role}.mp3'
+        prefix = 'pick' if picks else 'all'
+        out = d / f'{prefix}_{role}.mp3'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt,
                         '-map', '[out]', '-b:a', '128k', str(out)], check=True)
-        (d / f'all_{role}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        (d / f'{prefix}_{role}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
         print(f'\n[{out.name}]  (시간  번호_캐릭터_스타일)')
         print('\n'.join(lines))
 
@@ -229,5 +244,7 @@ if __name__ == '__main__':
         voicevox_audition()
     elif cmd == 'audition_join':
         audition_join()
+    elif cmd == 'audition_pick':
+        audition_join(picks=VV_PICKS)
     else:
         main(cmd)
