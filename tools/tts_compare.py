@@ -1,5 +1,5 @@
 """Read the test-short script aloud with one TTS engine and join it into a single dialogue file.
-Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|edge|voicevox
+Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox
 Output: episodes/test01_bento/voice/<engine>/NN_<speaker>.wav and dialogue_<engine>.mp3"""
 import json, re, subprocess, sys, urllib.request
 from pathlib import Path
@@ -20,6 +20,11 @@ CAST = {
         '준': ('cedar', "A friendly young man in his early 20s speaking simple, natural standard Japanese, relaxed and clear."),
         '미사키': ('marin', "A cheerful, warm Japanese woman in her 20s speaking natural Tokyo Japanese to a close friend."),
         '점원': ('shimmer', "A polite young Japanese convenience-store clerk using a bright, clear customer-service tone."),
+    },
+    'openai_c': {  # matched to the character sheets: calm, gentle pair + sage clerk
+        '준': ('cedar', "A gentle, kind young man in his early 20s with a soft smile. Calm, warm, slightly soft-spoken; simple natural standard Japanese, relaxed and clear."),
+        '미사키': ('marin', "A calm, gentle and kind Japanese woman in her mid 20s, soft and warm like a caring friend. Natural Tokyo Japanese, not over-excited."),
+        '점원': ('sage', "A polite young Japanese convenience-store clerk using a bright, clear customer-service tone."),
     },
     'openai_b': {
         '준': ('echo', "A friendly young man in his early 20s speaking simple, natural standard Japanese, relaxed and clear."),
