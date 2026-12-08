@@ -2,6 +2,7 @@
 Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox [역할=캐릭터/스타일 ...]
        python3 tools/tts_compare.py voicevox_list   # installed VOICEVOX voices
        python3 tools/tts_compare.py audition        # sample every candidate voice into voice/audition/
+       python3 tools/tts_compare.py audition_join   # join existing samples into all_<role>.mp3 + time list
 Output: episodes/test01_bento/voice/<engine>/NN_<speaker>.wav and dialogue_<engine>.mp3"""
 import json, re, subprocess, sys, urllib.request
 from pathlib import Path
@@ -154,6 +155,30 @@ def voicevox_audition():
                 vv_synth(sid, AUDITION_TEXT[role], f)
                 print(f'{role}: {real} / {style}')
     print(f'-> {d}')
+    audition_join()
+
+def audition_join(gap=1.0):
+    """Join the audition samples per role into one file, with a time list to know who is who."""
+    d = EP / 'voice' / 'audition'
+    for role in VV_CANDIDATES:
+        files = sorted(d.glob(f'{role}_*.wav'), key=lambda f: int(f.name.split('_')[1]))
+        if not files:
+            continue
+        args, filters, lines, t = [], [], [], 0.0
+        for i, f in enumerate(files):
+            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                        '-of', 'csv=p=0', str(f)], capture_output=True, text=True).stdout)
+            lines.append(f'{int(t // 60):02d}:{t % 60:04.1f}  {f.stem[len(role) + 1:]}')
+            t += dur + gap
+            args += ['-i', str(f)]
+            filters.append(f'[{i}:a]aresample=24000,aformat=channel_layouts=mono,apad=pad_dur={gap}[a{i}]')
+        filt = ';'.join(filters) + ';' + ''.join(f'[a{i}]' for i in range(len(files))) + f'concat=n={len(files)}:v=0:a=1[out]'
+        out = d / f'all_{role}.mp3'
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt,
+                        '-map', '[out]', '-b:a', '128k', str(out)], check=True)
+        (d / f'all_{role}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        print(f'\n[{out.name}]  (시간  번호_캐릭터_스타일)')
+        print('\n'.join(lines))
 
 def main(engine):
     import urllib.parse  # noqa: F401  (used by voicevox)
@@ -202,5 +227,7 @@ if __name__ == '__main__':
         voicevox_list()
     elif cmd == 'audition':
         voicevox_audition()
+    elif cmd == 'audition_join':
+        audition_join()
     else:
         main(cmd)
