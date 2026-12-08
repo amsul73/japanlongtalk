@@ -1,5 +1,7 @@
 """Read the test-short script aloud with one TTS engine and join it into a single dialogue file.
-Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox
+Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox [역할=캐릭터/스타일 ...]
+       python3 tools/tts_compare.py voicevox_list   # installed VOICEVOX voices
+       python3 tools/tts_compare.py audition        # sample every candidate voice into voice/audition/
 Output: episodes/test01_bento/voice/<engine>/NN_<speaker>.wav and dialogue_<engine>.mp3"""
 import json, re, subprocess, sys, urllib.request
 from pathlib import Path
@@ -75,17 +77,83 @@ def say_edge(speaker, tag, text, out):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), str(out)], check=True)
     mp3.unlink()
 
-_vv_ids = {}
-def say_voicevox(speaker, tag, text, out, host='http://127.0.0.1:50021'):
-    if not _vv_ids:
-        for s in json.load(urllib.request.urlopen(f'{host}/speakers')):
-            for st in s['styles']:
-                _vv_ids[(s['name'], st['name'])] = st['id']
-    sid = _vv_ids[CAST['voicevox'][speaker]]
+VV_HOST = 'http://127.0.0.1:50021'
+WHISPER_STYLES = ('ささやき', 'ヒソヒソ', '囁き')
+_vv_styles = {}   # speaker name -> {style name: id}
+
+def vv_styles():
+    if not _vv_styles:
+        for s in json.load(urllib.request.urlopen(f'{VV_HOST}/speakers')):
+            _vv_styles[s['name']] = {st['name']: st['id'] for st in s['styles']}
+    return _vv_styles
+
+def vv_find(name):
+    """Exact speaker name, else the first installed speaker whose name contains it."""
+    styles = vv_styles()
+    if name in styles:
+        return name
+    return next((n for n in styles if name in n), None)
+
+def vv_id(name, style=None, whisper=False):
+    real = vv_find(name)
+    if real is None:
+        raise SystemExit(f'VOICEVOX speaker not found: {name}  (see: python tools/tts_compare.py voicevox_list)')
+    st = vv_styles()[real]
+    if whisper:
+        for w in WHISPER_STYLES:
+            if w in st:
+                return st[w]
+    if style in st:
+        return st[style]
+    return st.get('ノーマル', st.get('ふつう', next(iter(st.values()))))
+
+def vv_synth(sid, text, out):
     q = urllib.request.urlopen(urllib.request.Request(
-        f'{host}/audio_query?speaker={sid}&text={urllib.parse.quote(text)}', method='POST')).read()
-    req = urllib.request.Request(f'{host}/synthesis?speaker={sid}', q, {'Content-Type': 'application/json'})
+        f'{VV_HOST}/audio_query?speaker={sid}&text={urllib.parse.quote(text)}', method='POST')).read()
+    req = urllib.request.Request(f'{VV_HOST}/synthesis?speaker={sid}', q, {'Content-Type': 'application/json'})
     out.write_bytes(urllib.request.urlopen(req).read())
+
+def say_voicevox(speaker, tag, text, out):
+    name, style = CAST['voicevox'][speaker]
+    if name.isdigit():          # style id picked from the audition file name
+        sid = int(name)
+        if tag == '속삭임':      # use the same speaker's whisper style if it has one
+            for real, st in vv_styles().items():
+                if sid in st.values():
+                    sid = vv_id(real, None, whisper=True); break
+    else:
+        sid = vv_id(name, style, whisper=(tag == '속삭임'))
+    vv_synth(sid, text, out)
+
+# Candidate voices for the audition (names that are not installed are skipped).
+VV_CANDIDATES = {
+    '준': ['剣崎雌雄', '雀松朱司', '白上虎太郎', '青山龍星', '栗田まろん', '黒沢冴白', '離途', '麒ヶ島宗麟', '玄野武宏'],
+    '미사키': ['No.7', '九州そら', 'WhiteCUL', '琴詠ニア', '小夜', '春日部つむぎ', '四国めたん', '後鬼', '中部つるぎ', '東北ずん子', '冥鳴ひまり'],
+}
+AUDITION_TEXT = {
+    '준': 'あ！はい、お願いします！　うん！温かい！',
+    '미사키': 'お腹すいたね。　ジュン、できたね！',
+}
+
+def voicevox_list():
+    for name, st in vv_styles().items():
+        print(f'{name}: ' + ', '.join(f'{k}({v})' for k, v in st.items()))
+
+def voicevox_audition():
+    d = EP / 'voice' / 'audition'
+    d.mkdir(parents=True, exist_ok=True)
+    for role, names in VV_CANDIDATES.items():
+        for name in names:
+            real = vv_find(name)
+            if real is None:
+                print(f'  skip (not installed): {name}'); continue
+            for style, sid in vv_styles()[real].items():
+                if style in WHISPER_STYLES:
+                    continue
+                f = d / f'{role}_{sid}_{real}_{style}.wav'.replace('/', '_')
+                vv_synth(sid, AUDITION_TEXT[role], f)
+                print(f'{role}: {real} / {style}')
+    print(f'-> {d}')
 
 def main(engine):
     import urllib.parse  # noqa: F401  (used by voicevox)
@@ -123,4 +191,16 @@ def main(engine):
 
 if __name__ == '__main__':
     import urllib.parse
-    main(sys.argv[1])
+    # VOICEVOX overrides by style id (number in the audition file name) or name:
+    #   python tools/tts_compare.py voicevox 준=21 미사키=29        python tools/tts_compare.py voicevox 준=剣崎雌雄
+    for arg in sys.argv[2:]:
+        role, voice = arg.split('=', 1)
+        name, _, style = voice.partition('/')
+        CAST['voicevox'][role] = (name, style or 'ノーマル')
+    cmd = sys.argv[1]
+    if cmd == 'voicevox_list':
+        voicevox_list()
+    elif cmd == 'audition':
+        voicevox_audition()
+    else:
+        main(cmd)
