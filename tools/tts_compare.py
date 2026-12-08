@@ -1,18 +1,29 @@
 """Read the test-short script aloud with one TTS engine and join it into a single dialogue file.
-Usage: python3 tools/tts_compare.py openai|edge|voicevox
+Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|edge|voicevox
 Output: episodes/test01_bento/voice/<engine>/NN_<speaker>.wav and dialogue_<engine>.mp3"""
 import json, re, subprocess, sys, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EP = ROOT / 'episodes/test01_bento'
-GAP, PAUSE = 0.35, 1.0   # seconds between lines / for [쉼: 1초]
+GAP, PAUSE = 0.25, 1.0   # seconds between lines / for [쉼: 1초]
+OPENAI_SPEED = 1.15      # slightly faster than default
 
 # Voice cast per engine (speaker ids from the script)
 CAST = {
     'openai': {  # gpt-4o-mini-tts voices + speaking instructions
         '준': ('ash', "A friendly young man in his early 20s speaking simple, natural standard Japanese, slightly shy, clear and unhurried."),
         '미사키': ('coral', "A cheerful, warm Japanese woman in her 20s speaking natural Tokyo Japanese to a close friend."),
+        '점원': ('sage', "A polite young Japanese convenience-store clerk using a bright, clear customer-service tone."),
+    },
+    'openai_a': {  # newest voices
+        '준': ('cedar', "A friendly young man in his early 20s speaking simple, natural standard Japanese, relaxed and clear."),
+        '미사키': ('marin', "A cheerful, warm Japanese woman in her 20s speaking natural Tokyo Japanese to a close friend."),
+        '점원': ('shimmer', "A polite young Japanese convenience-store clerk using a bright, clear customer-service tone."),
+    },
+    'openai_b': {
+        '준': ('echo', "A friendly young man in his early 20s speaking simple, natural standard Japanese, relaxed and clear."),
+        '미사키': ('nova', "A cheerful, warm Japanese woman in her 20s speaking natural Tokyo Japanese to a close friend."),
         '점원': ('sage', "A polite young Japanese convenience-store clerk using a bright, clear customer-service tone."),
     },
     'edge': {    # Microsoft Edge read-aloud voices (same as the existing shorts channel).
@@ -37,13 +48,16 @@ def parse_script():
             items.append(('pause',))
     return items
 
-def say_openai(speaker, tag, text, out):
-    voice, instr = CAST['openai'][speaker]
+def say_openai(speaker, tag, text, out, cast='openai'):
+    voice, instr = CAST[cast][speaker]
     if tag == '속삭임':
         instr += " Whisper this line softly, close to the listener's ear."
     instr += " Speak only Japanese with native pronunciation and natural pitch accent."
-    body = json.dumps({'model': 'gpt-4o-mini-tts', 'voice': voice, 'input': text,
-                       'instructions': instr, 'response_format': 'wav'}).encode()
+    payload = {'model': 'gpt-4o-mini-tts', 'voice': voice, 'input': text,
+               'instructions': instr, 'response_format': 'wav'}
+    if cast != 'openai':   # the first 'openai' sample was made at default speed
+        payload['speed'] = OPENAI_SPEED
+    body = json.dumps(payload).encode()
     req = urllib.request.Request('https://api.openai.com/v1/audio/speech', body,
                                  {'Content-Type': 'application/json'})
     out.write_bytes(urllib.request.urlopen(req, timeout=120).read())
@@ -70,7 +84,10 @@ def say_voicevox(speaker, tag, text, out, host='http://127.0.0.1:50021'):
 
 def main(engine):
     import urllib.parse  # noqa: F401  (used by voicevox)
-    say = {'openai': say_openai, 'edge': say_edge, 'voicevox': say_voicevox}[engine]
+    if engine.startswith('openai'):
+        say = lambda *a: say_openai(*a, cast=engine)
+    else:
+        say = {'edge': say_edge, 'voicevox': say_voicevox}[engine]
     d = EP / 'voice' / engine
     d.mkdir(parents=True, exist_ok=True)
     parts, n = [], 0
