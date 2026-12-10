@@ -4,6 +4,6 @@
 0:08 1회차 편의점
 2:00 1회차 식당
 3:27 2회차 편의점
-4:36 2회차 식당
+5:19 2회차 식당
 
 음성: Microsoft Edge TTS (ko-KR-SunHi, ja-JP-Nanami, ja-JP-Keita)
