@@ -43,13 +43,13 @@ CAST = {
         '점원': ('ja-JP-NanamiNeural', '+6%', '+15Hz'),
     },
     'azure': {   # Azure AI Speech (official API). (voice, speaking style or None)
-        '준': ('ja-JP-DaichiNeural', None),
-        '미사키': ('ja-JP-ShioriNeural', None),
-        '점원': ('ja-JP-NanamiNeural', 'customerservice'),
+        '준': ('ja-JP-KeitaNeural', None),          # set A picked 2026-12-10
+        '미사키': ('ja-JP-NanamiNeural', 'chat'),
+        '점원': ('ja-JP-MayuNeural', None),
     },
     'voicevox': {  # speaker names / styles, resolved to ids from the engine
-        '준': ('玄野武宏', 'ノーマル'),
-        '미사키': ('冥鳴ひまり', 'ノーマル'),
+        '준': ('剣崎雌雄', 'ノーマル'),               # picked from the audition (ids 21 / 31)
+        '미사키': ('No.7', '読み聞かせ'),
         '점원': ('雨晴はう', 'ノーマル'),
     },
 }
@@ -116,8 +116,12 @@ def vv_id(name, style=None, whisper=False):
     return st.get('ノーマル', st.get('ふつう', next(iter(st.values()))))
 
 def vv_synth(sid, text, out):
-    q = urllib.request.urlopen(urllib.request.Request(
-        f'{VV_HOST}/audio_query?speaker={sid}&text={urllib.parse.quote(text)}', method='POST')).read()
+    text = text.replace('…', '')            # 「え…？」 was read as a flat 「ええ。」
+    q = json.loads(urllib.request.urlopen(urllib.request.Request(
+        f'{VV_HOST}/audio_query?speaker={sid}&text={urllib.parse.quote(text)}', method='POST')).read())
+    if text.rstrip().endswith(('？', '?')) and q.get('accent_phrases'):
+        q['accent_phrases'][-1]['is_interrogative'] = True   # rising question intonation
+    q = json.dumps(q).encode()
     req = urllib.request.Request(f'{VV_HOST}/synthesis?speaker={sid}', q, {'Content-Type': 'application/json'})
     out.write_bytes(urllib.request.urlopen(req).read())
 
