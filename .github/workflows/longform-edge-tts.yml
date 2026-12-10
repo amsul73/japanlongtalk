@@ -1,0 +1,22 @@
+name: longform-edge-tts
+on:
+  push:
+    branches: [claude/clever-cerf-h0e4wg]
+    paths: ['longform/*/sentences.json', 'tools/edge_tts_batch.py', 'tools/longform_lines.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install edge-tts
+      - run: for f in longform/*/sentences.json; do python tools/edge_tts_batch.py "$f"; done
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add longform/*/tts
+          git diff --cached --quiet || (git commit -m "Edge TTS audio for sentence longform" && git push)
