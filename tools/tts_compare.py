@@ -120,7 +120,11 @@ def vv_synth(sid, text, out):
     q = json.loads(urllib.request.urlopen(urllib.request.Request(
         f'{VV_HOST}/audio_query?speaker={sid}&text={urllib.parse.quote(text)}', method='POST')).read())
     if text.rstrip().endswith(('？', '?')) and q.get('accent_phrases'):
-        q['accent_phrases'][-1]['is_interrogative'] = True   # rising question intonation
+        ap = q['accent_phrases'][-1]
+        ap['is_interrogative'] = True                       # rising question intonation
+        voiced = [m for m in ap.get('moras', []) if m.get('pitch', 0) > 0]
+        if len(ap.get('moras', [])) <= 2 and voiced:         # 1-mora 「え？」 stayed flat: lift it by hand
+            voiced[-1]['pitch'] += 0.35
     q = json.dumps(q).encode()
     req = urllib.request.Request(f'{VV_HOST}/synthesis?speaker={sid}', q, {'Content-Type': 'application/json'})
     out.write_bytes(urllib.request.urlopen(req).read())
