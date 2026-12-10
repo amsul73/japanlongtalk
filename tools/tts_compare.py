@@ -1,5 +1,6 @@
 """Read the test-short script aloud with one TTS engine and join it into a single dialogue file.
-Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox [역할=캐릭터/스타일 ...]
+Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox|azure [역할=캐릭터/스타일 ...]
+       python3 tools/tts_compare.py azure_list / azure_audition   # needs AZURE_SPEECH_KEY + AZURE_SPEECH_REGION
        python3 tools/tts_compare.py voicevox_list   # installed VOICEVOX voices
        python3 tools/tts_compare.py audition        # sample every candidate voice into voice/audition/
        python3 tools/tts_compare.py audition_join   # join existing samples into all_<role>.mp3 + time list
@@ -40,6 +41,11 @@ CAST = {
         '준': ('ja-JP-KeitaNeural', '+0%', '+0Hz'),
         '미사키': ('ja-JP-NanamiNeural', '+0%', '+0Hz'),
         '점원': ('ja-JP-NanamiNeural', '+6%', '+15Hz'),
+    },
+    'azure': {   # Azure AI Speech (official API). (voice, speaking style or None)
+        '준': ('ja-JP-DaichiNeural', None),
+        '미사키': ('ja-JP-ShioriNeural', None),
+        '점원': ('ja-JP-NanamiNeural', 'customerservice'),
     },
     'voicevox': {  # speaker names / styles, resolved to ids from the engine
         '준': ('玄野武宏', 'ノーマル'),
@@ -166,6 +172,88 @@ VV_PICKS = {
              ('琴詠ニア', 'ノーマル'), ('東北ずん子', 'ノーマル'), ('後鬼', '人間ver.')],
 }
 
+def join_files(files, out, labels, gap=1.0):
+    """Concatenate wavs with a gap; write out (mp3) and out.txt time list; return the list lines."""
+    args, filters, lines, t = [], [], [], 0.0
+    for i, (f, label) in enumerate(zip(files, labels)):
+        dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                                    '-of', 'csv=p=0', str(f)], capture_output=True, text=True).stdout)
+        lines.append(f'{int(t // 60):02d}:{t % 60:04.1f}  {label}')
+        t += dur + gap
+        args += ['-i', str(f)]
+        filters.append(f'[{i}:a]aresample=24000,aformat=channel_layouts=mono,apad=pad_dur={gap}[a{i}]')
+    filt = ';'.join(filters) + ';' + ''.join(f'[a{i}]' for i in range(len(files))) + f'concat=n={len(files)}:v=0:a=1[out]'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt,
+                    '-map', '[out]', '-b:a', '128k', str(out)], check=True)
+    out.with_suffix('.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    print(f'\n[{out.name}]  (시간  목소리)')
+    print('\n'.join(lines))
+    return lines
+
+# ---------- Azure AI Speech ----------
+# TTS-only readings (subtitles keep the original text). Edge/Azure Nanami read 温めますか as ぬくめますか.
+AZURE_READINGS = {'温めますか': 'あたためますか', '温かい': 'あたたかい'}
+
+def az_conf():
+    import os
+    key, region = os.environ.get('AZURE_SPEECH_KEY'), os.environ.get('AZURE_SPEECH_REGION')
+    if not key or not region:
+        raise SystemExit('AZURE_SPEECH_KEY / AZURE_SPEECH_REGION 환경 변수가 없어요. 안내대로 setx 로 등록한 뒤 명령 프롬프트를 새로 여세요.')
+    base = os.environ.get('AZURE_TTS_ENDPOINT', f'https://{region}.tts.speech.microsoft.com')
+    return key, base
+
+def az_voice(name):
+    return name if name.startswith('ja-JP-') else f'ja-JP-{name}Neural'
+
+def az_synth(voice, style, text, out):
+    from xml.sax.saxutils import escape
+    key, base = az_conf()
+    body = escape(text)
+    for word, reading in AZURE_READINGS.items():
+        body = body.replace(escape(word), f'<sub alias="{reading}">{escape(word)}</sub>')
+    if style:
+        body = f'<mstts:express-as style="{style}">{body}</mstts:express-as>'
+    ssml = ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" '
+            'xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="ja-JP">'
+            f'<voice name="{az_voice(voice)}">{body}</voice></speak>')
+    req = urllib.request.Request(f'{base}/cognitiveservices/v1', ssml.encode('utf-8'), {
+        'Ocp-Apim-Subscription-Key': key, 'Content-Type': 'application/ssml+xml',
+        'X-Microsoft-OutputFormat': 'riff-24khz-16bit-mono-pcm', 'User-Agent': 'tts-compare'})
+    out.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+
+def say_azure(speaker, tag, text, out):
+    voice, style = CAST['azure'][speaker]
+    az_synth(voice, style, text, out)
+
+def az_voices():
+    key, base = az_conf()
+    req = urllib.request.Request(f'{base}/cognitiveservices/voices/list', headers={'Ocp-Apim-Subscription-Key': key})
+    return [v for v in json.load(urllib.request.urlopen(req, timeout=60)) if v.get('Locale') == 'ja-JP']
+
+def azure_list():
+    for v in az_voices():
+        print(f"{v['ShortName']}  ({v.get('Gender')})  styles: {', '.join(v.get('StyleList', [])) or '-'}")
+
+def azure_audition():
+    """Every ja-JP Azure voice (and its styles) reads the role's sample; joined per role."""
+    d = EP / 'voice' / 'audition_azure'
+    d.mkdir(parents=True, exist_ok=True)
+    made = {'준': [], '미사키': []}
+    for v in az_voices():
+        role = '준' if v.get('Gender') == 'Male' else '미사키'
+        short = v['ShortName'].removeprefix('ja-JP-')
+        for style in [None] + v.get('StyleList', []):
+            label = short + (f'/{style}' if style else '')
+            f = d / f"{role}_{label.replace('/', '_')}.wav"
+            try:
+                az_synth(v['ShortName'], style, AUDITION_TEXT[role], f)
+            except Exception as e:  # some voices/styles may not be available in every region
+                print(f'  skip {label}: {e}'); continue
+            made[role].append((f, label)); print(f'{role}: {label}')
+    for role, items in made.items():
+        if items:
+            join_files([f for f, _ in items], d / f'all_{role}.mp3', [l for _, l in items])
+
 def audition_join(gap=1.0, picks=None):
     """Join the audition samples per role into one file, with a time list to know who is who."""
     d = EP / 'voice' / 'audition'
@@ -178,29 +266,15 @@ def audition_join(gap=1.0, picks=None):
                                              for w in want)]
         if not files:
             continue
-        args, filters, lines, t = [], [], [], 0.0
-        for i, f in enumerate(files):
-            dur = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
-                                        '-of', 'csv=p=0', str(f)], capture_output=True, text=True).stdout)
-            lines.append(f'{int(t // 60):02d}:{t % 60:04.1f}  {f.stem[len(role) + 1:]}')
-            t += dur + gap
-            args += ['-i', str(f)]
-            filters.append(f'[{i}:a]aresample=24000,aformat=channel_layouts=mono,apad=pad_dur={gap}[a{i}]')
-        filt = ';'.join(filters) + ';' + ''.join(f'[a{i}]' for i in range(len(files))) + f'concat=n={len(files)}:v=0:a=1[out]'
         prefix = 'pick' if picks else 'all'
-        out = d / f'{prefix}_{role}.mp3'
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt,
-                        '-map', '[out]', '-b:a', '128k', str(out)], check=True)
-        (d / f'{prefix}_{role}.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
-        print(f'\n[{out.name}]  (시간  번호_캐릭터_스타일)')
-        print('\n'.join(lines))
+        join_files(files, d / f'{prefix}_{role}.mp3', [f.stem[len(role) + 1:] for f in files], gap)
 
 def main(engine):
     import urllib.parse  # noqa: F401  (used by voicevox)
     if engine.startswith('openai'):
         say = lambda *a: say_openai(*a, cast=engine)
     else:
-        say = {'edge': say_edge, 'voicevox': say_voicevox}[engine]
+        say = {'edge': say_edge, 'voicevox': say_voicevox, 'azure': say_azure}[engine]
     d = EP / 'voice' / engine
     d.mkdir(parents=True, exist_ok=True)
     parts, n = [], 0
@@ -233,17 +307,25 @@ if __name__ == '__main__':
     import urllib.parse
     # VOICEVOX overrides by style id (number in the audition file name) or name:
     #   python tools/tts_compare.py voicevox 준=21 미사키=29        python tools/tts_compare.py voicevox 준=剣崎雌雄
+    #   python tools/tts_compare.py azure 준=Naoki 미사키=Mayu 점원=Nanami/customerservice
+    cmd = sys.argv[1]
     for arg in sys.argv[2:]:
         role, voice = arg.split('=', 1)
         name, _, style = voice.partition('/')
-        CAST['voicevox'][role] = (name, style or 'ノーマル')
-    cmd = sys.argv[1]
+        if cmd == 'azure':
+            CAST['azure'][role] = (name, style or None)
+        else:
+            CAST['voicevox'][role] = (name, style or 'ノーマル')
     if cmd == 'voicevox_list':
         voicevox_list()
     elif cmd == 'audition':
         voicevox_audition()
     elif cmd == 'audition_join':
         audition_join()
+    elif cmd == 'azure_list':
+        azure_list()
+    elif cmd == 'azure_audition':
+        azure_audition()
     elif cmd == 'audition_pick':
         audition_join(picks=VV_PICKS)
     else:
