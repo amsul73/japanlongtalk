@@ -1,0 +1,257 @@
+{
+ "total": 41.047416,
+ "cuts": [
+  {
+   "start": 0.0,
+   "name": "cut01_walk",
+   "end": 5.345833
+  },
+  {
+   "start": 5.345833,
+   "name": "cut02_counter",
+   "end": 13.662333
+  },
+  {
+   "start": 13.662333,
+   "name": "cut03_jun_confused",
+   "end": 15.780291
+  },
+  {
+   "start": 15.780291,
+   "name": "cut04_whisper",
+   "end": 21.588291
+  },
+  {
+   "start": 21.588291,
+   "name": "cut05_handover",
+   "end": 35.846582
+  },
+  {
+   "start": 35.846582,
+   "name": "cut06_ending",
+   "end": 41.047416
+  }
+ ],
+ "scenes": [
+  {
+   "start": 0.0,
+   "jp": "夜の道",
+   "kr": "밤길",
+   "end": 5.345833
+  },
+  {
+   "start": 5.345833,
+   "jp": "コンビニ・レジ",
+   "kr": "편의점 계산대",
+   "end": 35.846582
+  },
+  {
+   "start": 35.846582,
+   "jp": "夜の道",
+   "kr": "밤길",
+   "end": 41.047416
+  }
+ ],
+ "subs": [
+  {
+   "id": "01",
+   "start": 0.8,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "お腹すいたね。",
+   "kr": "배고프다.",
+   "end": 3.053083
+  },
+  {
+   "id": "02",
+   "start": 3.053083,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "うん。コンビニ、行こう！",
+   "kr": "응. 편의점 가자!",
+   "end": 6.345833
+  },
+  {
+   "id": "03",
+   "start": 6.345833,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "いらっしゃいませ。",
+   "kr": "어서 오세요.",
+   "end": 9.254166
+  },
+  {
+   "id": "04",
+   "start": 9.254166,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "これ、お願いします。",
+   "kr": "이거 계산해 주세요.",
+   "end": 11.067333
+  },
+  {
+   "id": "05",
+   "start": 11.067333,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "お弁当、温めますか？",
+   "kr": "도시락, 데워 드릴까요?",
+   "end": 13.662333
+  },
+  {
+   "id": "06",
+   "start": 13.662333,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "え…？",
+   "kr": "네…?",
+   "end": 15.780291
+  },
+  {
+   "id": "07",
+   "start": 15.780291,
+   "who": "ミサキ・ひそひそ",
+   "color": "#e07a8f",
+   "jp": "「温めますか」は「チンしますか」だよ。",
+   "kr": "'데우시겠어요?'는 '전자레인지에 돌릴까요?'라는 뜻이야.",
+   "end": 19.246749
+  },
+  {
+   "id": "08",
+   "start": 19.246749,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "あ！はい、お願いします！",
+   "kr": "아! 네, 부탁드려요!",
+   "end": 21.588291
+  },
+  {
+   "id": "09",
+   "start": 21.588291,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "お箸はおつけしますか？",
+   "kr": "젓가락 넣어 드릴까요?",
+   "end": 25.142874000000003
+  },
+  {
+   "id": "10",
+   "start": 25.142874000000003,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "はい、一つお願いします。",
+   "kr": "네, 하나 부탁드려요.",
+   "end": 27.786832000000004
+  },
+  {
+   "id": "11",
+   "start": 27.786832000000004,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "袋はご利用ですか？",
+   "kr": "봉투 필요하세요?",
+   "end": 30.255124000000002
+  },
+  {
+   "id": "12",
+   "start": 30.255124000000002,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "いいえ、大丈夫です。",
+   "kr": "아니요, 괜찮아요.",
+   "end": 32.899082
+  },
+  {
+   "id": "13",
+   "start": 32.899082,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "ありがとうございました。",
+   "kr": "감사합니다.",
+   "end": 35.846582
+  },
+  {
+   "id": "14",
+   "start": 35.846582,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "ジュン、できたね！",
+   "kr": "준, 해냈네!",
+   "end": 37.659749
+  },
+  {
+   "id": "15",
+   "start": 37.659749,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "うん！温かい！",
+   "kr": "응! 따뜻해!",
+   "end": 41.047416
+  }
+ ],
+ "clips": [
+  {
+   "start": 0.8,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/01_미사키.wav"
+  },
+  {
+   "start": 3.053083,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/02_준.wav"
+  },
+  {
+   "start": 6.345833,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/03_점원.wav"
+  },
+  {
+   "start": 9.254166,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/04_준.wav"
+  },
+  {
+   "start": 11.067333,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/05_점원.wav"
+  },
+  {
+   "start": 13.662333,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/06_준.wav"
+  },
+  {
+   "start": 15.780291,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/07_미사키.wav"
+  },
+  {
+   "start": 19.246749,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/08_준.wav"
+  },
+  {
+   "start": 21.588291,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/09_점원.wav"
+  },
+  {
+   "start": 25.142874000000003,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/10_준.wav"
+  },
+  {
+   "start": 27.786832000000004,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/11_점원.wav"
+  },
+  {
+   "start": 30.255124000000002,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/12_준.wav"
+  },
+  {
+   "start": 32.899082,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/13_점원.wav"
+  },
+  {
+   "start": 35.846582,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/14_미사키.wav"
+  },
+  {
+   "start": 37.659749,
+   "wav": "/home/user/japanlongtalk/episodes/test01_bento/voice/openai_c/15_준.wav"
+  }
+ ],
+ "chimes": [
+  5.345833
+ ]
+}

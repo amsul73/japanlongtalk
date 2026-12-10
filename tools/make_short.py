@@ -1,0 +1,158 @@
+"""Build a vertical (1080x1920) situational-drama short from an episode folder.
+
+Usage: python3 tools/make_short.py [episode_dir] [voice_set]
+  episode_dir : default episodes/test01_bento
+  voice_set   : folder under <episode>/voice with NN_<speaker>.wav per line (default openai_c)
+
+Needs: ffmpeg/ffprobe, node + playwright (tools/render_overlays.js) for the text overlays.
+Output: <episode>/output/short.mp4 (+ timeline.json)
+"""
+import json, re, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+W, H, FPS = 1080, 1920, 30
+PIC_Y, PIC_H = 600, 608                 # 16:9 picture band in the middle
+LEAD, GAP, PAUSE, TAIL = 0.8, 0.25, 1.0, 1.6
+CHIME_LEN = 1.0
+ZOOM = 0.07                             # Ken Burns zoom amount per cut
+WHO = {'준': ('ジュン', '#4a8fd8'), '미사키': ('ミサキ', '#e07a8f'), '점원': ('店員', '#3fa66b')}
+TAG_NOTE = {'속삭임': 'ひそひそ'}
+
+def run(cmd):
+    subprocess.run(cmd, check=True)
+
+def duration(f):
+    return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)],
+                                capture_output=True, text=True, check=True).stdout)
+
+def parse(ep):
+    """Script -> header + ordered events (scene, cut, chime, line, pause)."""
+    lines = (ep / 'script.txt').read_text(encoding='utf-8').splitlines()
+    head, events = {}, []
+    for i, ln in enumerate(lines):
+        if m := re.match(r'^제목:\s*(.+?)\s*\|\s*(.+)$', ln):
+            head['jp'], head['kr'] = m[1], m[2]
+        elif m := re.match(r'^##\s*장면\s*\d+\s*\|\s*(.+?)\s*\|\s*(.+)$', ln):
+            events.append(('scene', m[1], m[2]))
+        elif m := re.match(r'^\[컷:\s*(.+?)\]', ln):
+            events.append(('cut', m[1]))
+        elif re.match(r'^\[효과음:', ln):
+            events.append(('chime',))
+        elif re.match(r'^\[쉼:', ln):
+            events.append(('pause',))
+        elif m := re.match(r'^(\S+?)\((.*?)\):\s*(.+)$', ln):
+            kr = lines[i + 1][1:].strip() if i + 1 < len(lines) and lines[i + 1].startswith('=') else ''
+            events.append(('line', m[1], m[2], m[3], kr))
+    return head, events
+
+def timeline(ep, events, voice):
+    t, n = LEAD, 0
+    cuts, scenes, subs, clips, chimes = [], [], [], [], []
+    for ev in events:
+        if ev[0] == 'scene':
+            scenes.append({'start': 0.0 if not scenes else t, 'jp': ev[1], 'kr': ev[2]})
+        elif ev[0] == 'cut':
+            cuts.append({'start': 0.0 if not cuts else t, 'name': ev[1]})
+        elif ev[0] == 'chime':
+            chimes.append(t); t += CHIME_LEN
+        elif ev[0] == 'pause':
+            t += PAUSE
+        elif ev[0] == 'line':
+            n += 1
+            _, who, tag, jp, kr = ev
+            wav = ep / 'voice' / voice / f'{n:02d}_{who}.wav'
+            d = duration(wav)
+            clips.append({'start': t, 'wav': str(wav)})
+            name, color = WHO.get(who, (who, '#888'))
+            if tag in TAG_NOTE:
+                name += f'・{TAG_NOTE[tag]}'
+            subs.append({'id': f'{n:02d}', 'start': t, 'who': name, 'color': color, 'jp': jp, 'kr': kr})
+            t += d + GAP
+    total = t - GAP + TAIL
+    for lst in (cuts, scenes, subs):           # each item lasts until the next one (or the end)
+        for a, b in zip(lst, lst[1:] + [None]):
+            a['end'] = b['start'] if b else total
+    return {'total': total, 'cuts': cuts, 'scenes': scenes, 'subs': subs, 'clips': clips, 'chimes': chimes}
+
+def find_image(ep, name):
+    for ext in ('.png', '.jpg', '.jpeg', '.webp'):
+        if (f := ep / 'images' / f'{name}{ext}').exists():
+            return f
+    raise SystemExit(f'image not found for cut: {name}')
+
+def build_audio(tl, out):
+    """Place each line (and a soft generic door chime) at its time, then loudness-normalise for YouTube."""
+    args, parts = [], []
+    for i, c in enumerate(tl['clips']):
+        args += ['-i', c['wav']]
+        parts.append(f'[{i}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={int(c["start"] * 1000)}:all=1[a{i}]')
+    k = len(tl['clips'])
+    for j, t in enumerate(tl['chimes']):     # two soft tones, not any store's real jingle
+        args += ['-f', 'lavfi', '-i', 'sine=f=1318.5:d=0.45', '-f', 'lavfi', '-i', 'sine=f=1046.5:d=0.6']
+        a, b = k, k + 1
+        parts.append(f'[{a}:a]afade=t=out:st=0.05:d=0.4,volume=0.18[c{j}a];[{b}:a]afade=t=out:st=0.05:d=0.55,volume=0.18[c{j}b];'
+                     f'[c{j}a][c{j}b]concat=n=2:v=0:a=1,aresample=48000,aformat=channel_layouts=stereo,'
+                     f'adelay={int(t * 1000)}:all=1[ch{j}]')
+        k += 2
+    labels = ''.join(f'[a{i}]' for i in range(len(tl['clips']))) + ''.join(f'[ch{j}]' for j in range(len(tl['chimes'])))
+    n = len(tl['clips']) + len(tl['chimes'])
+    filt = ';'.join(parts) + f';{labels}amix=inputs={n}:normalize=0:duration=longest,apad,atrim=0:{tl["total"]:.3f},' \
+                             'loudnorm=I=-14:TP=-1.5:LRA=11[out]'
+    run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt, '-map', '[out]',
+         '-ar', '48000', '-c:a', 'pcm_s16le', str(out)])
+
+def build_video(ep, tl, ov, audio, out):
+    args, f = [], []
+    for i, c in enumerate(tl['cuts']):
+        dur = c['end'] - c['start']
+        frames = max(1, round(dur * FPS))
+        args += ['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}', '-i', str(find_image(ep, c['name']))]
+        zin = i % 2 == 0                         # alternate zoom-in / zoom-out with a slight sideways drift
+        z = f'1+{ZOOM}*on/{frames}' if zin else f'{1 + ZOOM}-{ZOOM}*on/{frames}'
+        drift = 1 if i % 4 < 2 else -1
+        x = f'(iw-iw/zoom)/2+{drift}*(iw-iw/zoom)/4*(on/{frames}-0.5)'
+        f.append(f'[{i}:v]split[b{i}][p{i}];'
+                 f'[b{i}]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},gblur=sigma=38,'
+                 f'eq=brightness=-0.22:saturation=0.85[bg{i}];'
+                 f'[p{i}]scale=3240:1824:force_original_aspect_ratio=increase,crop=3240:1824,'
+                 f"zoompan=z='{z}':x='{x}':y='(ih-ih/zoom)/2':d=1:s={W}x{PIC_H}:fps={FPS}[fg{i}];"
+                 f'[bg{i}][fg{i}]overlay=0:{PIC_Y},trim=end_frame={frames},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{i}]')
+    nc = len(tl['cuts'])
+    f.append(''.join(f'[v{i}]' for i in range(nc)) + f'concat=n={nc}:v=1:a=0[base]')
+    # overlays: title for the whole video, location per scene, subtitle per line
+    layers = [('title', 0.0, tl['total'])] + \
+             [(f'loc_{i}', s['start'], s['end']) for i, s in enumerate(tl['scenes'])] + \
+             [(f'sub_{s["id"]}', s['start'], s['end']) for s in tl['subs']]
+    cur, k = 'base', nc
+    for j, (name, a, b) in enumerate(layers):
+        args += ['-i', str(ov / f'{name}.png')]
+        nxt = f'o{j}'
+        f.append(f"[{cur}][{k}:v]overlay=0:0:enable='between(t,{a:.3f},{b - 0.001:.3f})'[{nxt}]")
+        cur, k = nxt, k + 1
+    args += ['-i', str(audio)]
+    run(['ffmpeg', '-y', '-loglevel', 'error', '-stats', *args, '-filter_complex', ';'.join(f),
+         '-map', f'[{cur}]', '-map', f'{k}:a', '-r', str(FPS), '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+         '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', str(out)])
+
+def main():
+    ep = ROOT / (sys.argv[1] if len(sys.argv) > 1 else 'episodes/test01_bento')
+    voice = sys.argv[2] if len(sys.argv) > 2 else 'openai_c'
+    head, events = parse(ep)
+    tl = timeline(ep, events, voice)
+    out_dir = ep / 'output'
+    work = out_dir / 'work'
+    work.mkdir(parents=True, exist_ok=True)
+    states = {'title': {'jp': head['jp'], 'kr': head['kr'], 'chip': 'N5 · コンビニ'},
+              'locs': [{'id': i, 'jp': s['jp'], 'kr': s['kr']} for i, s in enumerate(tl['scenes'])],
+              'subs': tl['subs']}
+    (work / 'states.json').write_text(json.dumps(states, ensure_ascii=False, indent=1), encoding='utf-8')
+    run(['node', str(ROOT / 'tools' / 'render_overlays.js'), str(work / 'states.json'), str(work / 'overlays')])
+    build_audio(tl, work / 'audio.wav')
+    out = out_dir / 'short.mp4'
+    build_video(ep, tl, work / 'overlays', work / 'audio.wav', out)
+    (out_dir / 'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding='utf-8')
+    print(f'-> {out.relative_to(ROOT)} ({duration(out):.1f}s)')
+
+if __name__ == '__main__':
+    main()
