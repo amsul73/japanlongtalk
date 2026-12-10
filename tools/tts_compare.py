@@ -230,26 +230,44 @@ def az_voices():
     req = urllib.request.Request(f'{base}/cognitiveservices/voices/list', headers={'Ocp-Apim-Subscription-Key': key})
     return [v for v in json.load(urllib.request.urlopen(req, timeout=60)) if v.get('Locale') == 'ja-JP']
 
-def azure_list():
+def az_is_hd(v):
+    # Dragon HD voices (e.g. ja-JP-Nanami:DragonHDLatestNeural) are NOT covered by the F0 free allowance.
+    return ':' in v['ShortName'] or 'HD' in v['ShortName']
+
+def az_entries():
+    """Numbered (role, voice, style, label, info) in the same order as the first audition run."""
+    out, n = [], {'준': 0, '미사키': 0}
     for v in az_voices():
-        print(f"{v['ShortName']}  ({v.get('Gender')})  styles: {', '.join(v.get('StyleList', [])) or '-'}")
+        role = '준' if v.get('Gender') == 'Male' else '미사키'
+        tag = v.get('VoiceTag', {})
+        info = ', '.join(tag.get('VoicePersonalities', []) + tag.get('TailoredScenarios', []))
+        for style in [None] + v.get('StyleList', []):
+            n[role] += 1
+            label = v['ShortName'].removeprefix('ja-JP-') + (f'/{style}' if style else '')
+            out.append((role, n[role], v, style, label, info))
+    return out
+
+def azure_list():
+    for role, num, v, style, label, info in az_entries():
+        hd = '  [HD: 무료 한도 제외, 과금 가능]' if az_is_hd(v) else ''
+        print(f"{role} {num:02d}  {label}  - {info or '공식 설명 없음'}{hd}")
 
 def azure_audition():
-    """Every ja-JP Azure voice (and its styles) reads the role's sample; joined per role."""
+    """Every non-HD ja-JP Azure voice (and its styles) reads the role's sample; joined per role."""
     d = EP / 'voice' / 'audition_azure'
     d.mkdir(parents=True, exist_ok=True)
     made = {'준': [], '미사키': []}
-    for v in az_voices():
-        role = '준' if v.get('Gender') == 'Male' else '미사키'
-        short = v['ShortName'].removeprefix('ja-JP-')
-        for style in [None] + v.get('StyleList', []):
-            label = short + (f'/{style}' if style else '')
-            f = d / f"{role}_{label.replace('/', '_')}.wav"
-            try:
-                az_synth(v['ShortName'], style, AUDITION_TEXT[role], f)
-            except Exception as e:  # some voices/styles may not be available in every region
-                print(f'  skip {label}: {e}'); continue
-            made[role].append((f, label)); print(f'{role}: {label}')
+    for role, num, v, style, label, info in az_entries():
+        if az_is_hd(v):
+            print(f'  skip {label} (HD, 무료 한도 제외)'); continue
+        safe = re.sub(r'[\\/:*?"<>|]', '_', label)   # ':' would make a hidden NTFS stream on Windows
+        f = d / f"{role}_{num:02d}_{safe}.wav"
+        try:
+            az_synth(v['ShortName'], style, AUDITION_TEXT[role], f)
+        except Exception as e:  # some voices/styles may not be available in every region
+            print(f'  skip {label}: {e}'); continue
+        made[role].append((f, f'{num:02d} {label}  - {info}' if info else f'{num:02d} {label}'))
+        print(f'{role} {num:02d}: {label}')
     for role, items in made.items():
         if items:
             join_files([f for f, _ in items], d / f'all_{role}.mp3', [l for _, l in items])
