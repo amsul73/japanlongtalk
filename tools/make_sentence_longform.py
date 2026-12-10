@@ -6,7 +6,7 @@ Usage:
 Output: <dir>/out/<name>.mp4 and <name>_description.txt (chapters)
 
 Per sentence (round mode "full"): Korean voice -> 3 s countdown -> Japanese (Nanami) -> 3 s -> Japanese (Keita -15%) -> 3 s
-Per sentence (round mode "ja_only"): Japanese (Nanami) -> 2 s -> Japanese (Keita -15%) -> 2.5 s
+Per sentence (round mode "ja_only", optional): Japanese (Nanami) -> 2 s -> Japanese (Keita -15%) -> 2.5 s
 """
 import argparse, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -58,7 +58,7 @@ def cover(path):
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     l, t = (im.width - W) // 2, (im.height - H) // 2
     im = im.crop((l, t, l + W, t + H))
-    im = ImageEnhance.Brightness(im).enhance(0.82)
+    im = ImageEnhance.Brightness(im).enhance(0.76)
     shade = Image.new("L", (W, H))
     d = ImageDraw.Draw(shade)
     for y in range(H):  # darker toward the bottom, where the text sits
@@ -66,11 +66,18 @@ def cover(path):
     return Image.composite(Image.new("RGB", (W, H)), im, shade)
 
 
-def band_text(img, cx, y, text, f, fill, pad=(26, 12), alpha=150):
-    """Text centered at cx with a tight semi-transparent dark band behind it (same look as the shorts)."""
+def band_text(img, cx, y, text, f, fill, pad=(30, 14), alpha=170, maxw=W - 140):
+    """Text centered at cx with a tight semi-transparent dark band behind it (same look as the shorts).
+    f is (size, face, bold); the size shrinks until the line fits in maxw."""
     ov = Image.new("RGBA", img.size)
     d = ImageDraw.Draw(ov)
-    l, t, r, b = d.textbbox((0, 0), text, font=f)
+    size, face, bold = f
+    while True:
+        f = font(size, face, bold)
+        l, t, r, b = d.textbbox((0, 0), text, font=f)
+        if r - l + 2 * pad[0] <= maxw or size <= 40:
+            break
+        size -= 4
     w, h = r - l, b - t
     x0 = cx - w / 2
     d.rounded_rectangle([x0 - pad[0], y - pad[1], x0 + w + pad[0], y + h + pad[1]], radius=14, fill=(10, 10, 14, alpha))
@@ -94,8 +101,8 @@ def pill(img, xy, text, f, anchor_right=False, fill=(255, 255, 255), bg=(10, 10,
 
 def progress(img, frac):
     d = ImageDraw.Draw(img)
-    d.rectangle([0, H - 8, W, H], fill=(0, 0, 0, 120))
-    d.rectangle([0, H - 8, int(W * frac), H], fill=(255, 214, 102, 255))
+    d.rectangle([0, H - 10, W, H], fill=(0, 0, 0, 120))
+    d.rectangle([0, H - 10, int(W * frac), H], fill=(255, 214, 102, 255))
 
 
 class Painter:
@@ -108,25 +115,25 @@ class Painter:
         return self.cache[name].convert("RGBA")
 
     def header(self, im, ch, idx, n, rnd):
-        pill(im, (60, 50), f"{ch['name_ko']} · {ch['name_ja']}   {idx} / {n}", font(34, KR))
-        pill(im, (W - 60, 50), rnd["label"], font(34, KR), anchor_right=True, fill=(255, 214, 102))
+        pill(im, (56, 44), f"{ch['name_ko']} · {ch['name_ja']}   {idx} / {n}", font(42, KR))
+        pill(im, (W - 56, 44), rnd["label"], font(42, KR), anchor_right=True, fill=(255, 214, 102))
 
     def sentence(self, ch, idx, n, rnd, s, show_ja, count=None, done=0):
         im = self.bg(ch["image"])
         self.header(im, ch, idx, n, rnd)
         if not show_ja:
-            band_text(im, W // 2, 690, s["ko"], font(76, KR), (255, 255, 255))
+            band_text(im, W // 2, 660, s["ko"], (120, KR, True), (255, 255, 255))
             if count:
                 d = ImageDraw.Draw(im)
-                cx, cy, r = W // 2, 880, 44
+                cx, cy, r = W // 2, 900, 56
                 d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 214, 102), width=6, fill=(10, 10, 14, 170))
-                f = font(48, JP)
+                f = font(64, JP)
                 l, t, rr, b = d.textbbox((0, 0), str(count), font=f)
                 d.text((cx - (rr - l) / 2 - l, cy - (b - t) / 2 - t), str(count), font=f, fill=(255, 214, 102))
         else:
-            y = band_text(im, W // 2, 560, s["reading"], font(40, JP, bold=False), (255, 230, 160), pad=(20, 8))
-            y = band_text(im, W // 2, y + 22, s["ja"], font(88, JP), (255, 255, 255))
-            band_text(im, W // 2, y + 26, s["ko"], font(50, KR, bold=False), (215, 215, 215))
+            y = band_text(im, W // 2, 590, s["reading"], (60, JP, False), (255, 230, 160), pad=(24, 10))
+            y = band_text(im, W // 2, y + 26, s["ja"], (132, JP, True), (255, 255, 255))
+            band_text(im, W // 2, y + 34, s["ko"], (80, KR, False), (225, 225, 225))
         progress(im, done / self.total)
         return im
 
@@ -134,12 +141,12 @@ class Painter:
         im = self.bg(image)
         ov = Image.new("RGBA", im.size, (0, 0, 0, 90))
         im.alpha_composite(ov)
-        y = 380
+        y = 560
         if top:
-            y = band_text(im, W // 2, y, top, font(40, KR), (255, 214, 102), pad=(20, 8)) + 30
-        y = band_text(im, W // 2, y, big, font(84, KR), (255, 255, 255)) + 30
+            y = band_text(im, W // 2, y, top, (56, KR, True), (255, 214, 102), pad=(24, 10)) + 36
+        y = band_text(im, W // 2, y, big, (120, KR, True), (255, 255, 255)) + 36
         if small:
-            band_text(im, W // 2, y, small, font(48, JP, bold=False), (230, 230, 230))
+            band_text(im, W // 2, y, small, (68, JP, False), (230, 230, 230))
         progress(im, done / self.total)
         return im
 
