@@ -1,5 +1,5 @@
 {
- "total": 48.434647000000005,
+ "total": 48.471772,
  "cuts": [
   {
    "start": 0.0,
@@ -24,22 +24,22 @@
   {
    "start": 19.656918,
    "name": "cut03_jun_confused",
-   "end": 21.356251
+   "end": 21.393376
   },
   {
-   "start": 21.356251,
+   "start": 21.393376,
    "name": "cut04_whisper",
-   "end": 28.054417
+   "end": 28.091542
   },
   {
-   "start": 28.054417,
+   "start": 28.091542,
    "name": "cut05_handover",
-   "end": 43.32452200000001
+   "end": 43.361647000000005
   },
   {
-   "start": 43.32452200000001,
+   "start": 43.361647000000005,
    "name": "cut06_ending",
-   "end": 48.434647000000005
+   "end": 48.471772
   }
  ],
  "scenes": [
@@ -59,13 +59,13 @@
    "start": 15.259501,
    "jp": "コンビニ・レジ",
    "kr": "편의점 계산대",
-   "end": 43.32452200000001
+   "end": 43.361647000000005
   },
   {
-   "start": 43.32452200000001,
+   "start": 43.361647000000005,
    "jp": "夜の道",
    "kr": "밤길",
-   "end": 48.434647000000005
+   "end": 48.471772
   }
  ],
  "subs": [
@@ -148,106 +148,106 @@
    "color": "#4a8fd8",
    "jp": "えっ？",
    "kr": "네?!",
-   "end": 21.356251
+   "end": 21.393376
   },
   {
    "id": "10",
-   "start": 21.356251,
+   "start": 21.393376,
    "who": "ミサキ・ひそひそ",
    "color": "#e07a8f",
    "jp": "「温めますか」は「チンしますか」だよ。",
    "kr": "'데우시겠어요?'는 '전자레인지에 돌릴까요?'라는 뜻이야.",
-   "end": 24.988209
+   "end": 25.025334
   },
   {
    "id": "11",
-   "start": 24.988209,
+   "start": 25.025334,
    "who": "ジュン",
    "color": "#4a8fd8",
    "jp": "あ！はい、お願いします！",
    "kr": "아! 네, 부탁드려요!",
-   "end": 28.054417
+   "end": 28.091542
   },
   {
    "id": "12",
-   "start": 28.054417,
+   "start": 28.091542,
    "who": "店員",
    "color": "#3fa66b",
    "jp": "お箸はおつけしますか？",
    "kr": "젓가락 넣어 드릴까요?",
-   "end": 30.084709
+   "end": 30.121834
   },
   {
    "id": "13",
-   "start": 30.084709,
+   "start": 30.121834,
    "who": "ジュン",
    "color": "#4a8fd8",
    "jp": "はい、一つお願いします。",
    "kr": "네, 하나 부탁드려요.",
-   "end": 32.444917000000004
+   "end": 32.482042
   },
   {
    "id": "14",
-   "start": 32.444917000000004,
+   "start": 32.482042,
    "who": "店員",
    "color": "#3fa66b",
    "jp": "袋はご利用ですか？",
    "kr": "봉투 필요하세요?",
-   "end": 34.360209000000005
+   "end": 34.397334
   },
   {
    "id": "15",
-   "start": 34.360209000000005,
+   "start": 34.397334,
    "who": "ジュン",
    "color": "#4a8fd8",
    "jp": "いいえ、大丈夫です。",
    "kr": "아니요, 괜찮아요.",
-   "end": 36.48808400000001
+   "end": 36.525209000000004
   },
   {
    "id": "16",
-   "start": 36.48808400000001,
+   "start": 36.525209000000004,
    "who": "店員",
    "color": "#3fa66b",
    "jp": "お会計、598円です。",
    "kr": "계산은 598엔입니다.",
-   "end": 39.65502200000001
+   "end": 39.692147000000006
   },
   {
    "id": "17",
-   "start": 39.65502200000001,
+   "start": 39.692147000000006,
    "who": "ジュン",
    "color": "#4a8fd8",
    "jp": "カードでお願いします。",
    "kr": "카드로 할게요.",
-   "end": 41.43727200000001
+   "end": 41.474397
   },
   {
    "id": "18",
-   "start": 41.43727200000001,
+   "start": 41.474397,
    "who": "店員",
    "color": "#3fa66b",
    "jp": "ありがとうございました。",
    "kr": "감사합니다.",
-   "end": 43.32452200000001
+   "end": 43.361647000000005
   },
   {
    "id": "19",
-   "start": 43.32452200000001,
+   "start": 43.361647000000005,
    "who": "ミサキ",
    "color": "#e07a8f",
    "jp": "ジュン、できたね！",
    "kr": "준, 해냈네!",
-   "end": 45.040439000000006
+   "end": 45.077564
   },
   {
    "id": "20",
-   "start": 45.040439000000006,
+   "start": 45.077564,
    "who": "ジュン",
    "color": "#4a8fd8",
    "jp": "うん！温かい！",
    "kr": "응! 따뜻해!",
-   "end": 48.434647000000005
+   "end": 48.471772
   }
  ],
  "clips": [
@@ -288,47 +288,47 @@
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/09.wav"
   },
   {
-   "start": 21.356251,
+   "start": 21.393376,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/10.wav"
   },
   {
-   "start": 24.988209,
+   "start": 25.025334,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/11.wav"
   },
   {
-   "start": 28.054417,
+   "start": 28.091542,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/12.wav"
   },
   {
-   "start": 30.084709,
+   "start": 30.121834,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/13.wav"
   },
   {
-   "start": 32.444917000000004,
+   "start": 32.482042,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/14.wav"
   },
   {
-   "start": 34.360209000000005,
+   "start": 34.397334,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/15.wav"
   },
   {
-   "start": 36.48808400000001,
+   "start": 36.525209000000004,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/16.wav"
   },
   {
-   "start": 39.65502200000001,
+   "start": 39.692147000000006,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/17.wav"
   },
   {
-   "start": 41.43727200000001,
+   "start": 41.474397,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/18.wav"
   },
   {
-   "start": 43.32452200000001,
+   "start": 43.361647000000005,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/19.wav"
   },
   {
-   "start": 45.040439000000006,
+   "start": 45.077564,
    "wav": "/home/user/japanlongtalk/episodes/test01_bento/output/work/clips/20.wav"
   }
  ],
