@@ -6,23 +6,30 @@ import edge_tts
 sys.path.insert(0, str(Path(__file__).parent))
 from longform_lines import all_lines, key, load
 
+CONCURRENCY = 4
+
+
+async def one(sem, text, voice, rate, f):
+    async with sem:
+        for attempt in range(5):
+            try:
+                await edge_tts.Communicate(text, voice, rate=rate).save(str(f))
+                print("ok", voice, rate, text, flush=True)
+                return
+            except Exception as e:
+                print("retry", attempt, e, flush=True)
+                f.unlink(missing_ok=True)
+                await asyncio.sleep(3 * (attempt + 1))
+        raise SystemExit(f"failed: {text}")
+
 
 async def main(path):
     out = Path(path).parent / "tts"
     out.mkdir(exist_ok=True)
-    for text, voice, rate in all_lines(load(path)):
-        f = out / f"{key(text, voice, rate)}.mp3"
-        if f.exists():
-            continue
-        for attempt in range(4):
-            try:
-                await edge_tts.Communicate(text, voice, rate=rate).save(str(f))
-                print("ok", voice, rate, text)
-                break
-            except Exception as e:
-                print("retry", attempt, e)
-                await asyncio.sleep(3 * (attempt + 1))
-        else:
-            raise SystemExit(f"failed: {text}")
+    sem = asyncio.Semaphore(CONCURRENCY)
+    jobs = [one(sem, t, v, r, out / f"{key(t, v, r)}.mp3") for t, v, r in all_lines(load(path))
+            if not (out / f"{key(t, v, r)}.mp3").exists()]
+    await asyncio.gather(*jobs)
+    print(len(jobs), "generated")
 
 asyncio.run(main(sys.argv[1]))
