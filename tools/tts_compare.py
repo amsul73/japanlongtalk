@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EP = ROOT / 'episodes/test01_bento'
-GAP, PAUSE = 0.25, 1.0   # seconds between lines / for [쉼: 1초]
+GAP, PAUSE = 0.5, 1.0    # seconds between lines / for [쉼: 1초]
 OPENAI_SPEED = 1.15      # slightly faster than default
 
 # Voice cast per engine (speaker ids from the script)
@@ -219,9 +219,9 @@ def az_voice(name):
 # Lines that need acting beyond plain text: script text -> takes (label, SSML body). The first take is used by
 # `azure`; `azure_variants` renders all of them to choose from. contour = (position, pitch change) points.
 AZ_VARIANTS = {
-    'え…？': [
+    'えっ？': [
+        ('B_ett',      '<prosody contour="(0%,+0%) (100%,+50%)">えっ？</prosody>'),   # chosen 2026-12-13
         ('A_rising',   '<prosody rate="-10%" contour="(0%,-5%) (60%,+10%) (100%,+60%)">え？</prosody>'),
-        ('B_ett',      '<prosody contour="(0%,+0%) (100%,+50%)">えっ？</prosody>'),
         ('C_stammer',  'え<break time="250ms"/><prosody contour="(0%,+5%) (100%,+55%)">えっ？</prosody>'),
         ('D_long',     '<prosody rate="-20%" contour="(0%,-10%) (40%,-10%) (100%,+70%)">ええ？</prosody>'),
         ('E_e_ett',    '<prosody pitch="+8%" contour="(0%,+0%) (100%,+45%)">え、えっ？</prosody>'),

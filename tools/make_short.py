@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 W, H, FPS = 1080, 1920, 30
 PIC_Y, PIC_H = 600, 608                 # 16:9 picture band in the middle
-LEAD, GAP, PAUSE, TAIL = 0.8, 0.25, 1.0, 1.6
+LEAD, GAP, PAUSE, TAIL = 0.8, 0.5, 1.0, 1.6       # GAP between lines: 0.5 s (user, 2026-12-13)
 CHIME_LEN = 1.0
 SHOW_LOC = False                        # location tag (e.g. コンビニ・レジ) top-left of the picture; off since 2026-12-13
 ZOOM = 0.07                             # Ken Burns zoom amount per cut
