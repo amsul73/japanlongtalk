@@ -15,6 +15,7 @@ W, H, FPS = 1080, 1920, 30
 PIC_Y, PIC_H = 600, 608                 # 16:9 picture band in the middle
 LEAD, GAP, PAUSE, TAIL = 0.8, 0.25, 1.0, 1.6
 CHIME_LEN = 1.0
+SHOW_LOC = False                        # location tag (e.g. コンビニ・レジ) top-left of the picture; off since 2026-12-13
 ZOOM = 0.07                             # Ken Burns zoom amount per cut
 WHO = {'준': ('ジュン', '#4a8fd8'), '미사키': ('ミサキ', '#e07a8f'), '점원': ('店員', '#3fa66b')}
 TAG_NOTE = {'속삭임': 'ひそひそ'}
@@ -87,6 +88,10 @@ def timeline(ep, events, voice):
     for lst in (cuts, scenes, subs):           # each item lasts until the next one (or the end)
         for a, b in zip(lst, lst[1:] + [None]):
             a['end'] = b['start'] if b else total
+    for sub in subs:                           # a line's subtitle never runs over into the next picture
+        later = [c['start'] for c in cuts if c['start'] > sub['start']]
+        if later:
+            sub['end'] = min(sub['end'], later[0])
     return {'total': total, 'cuts': cuts, 'scenes': scenes, 'subs': subs, 'clips': clips, 'chimes': chimes}
 
 def find_image(ep, name):
@@ -136,7 +141,7 @@ def build_video(ep, tl, ov, audio, out):
     f.append(''.join(f'[v{i}]' for i in range(nc)) + f'concat=n={nc}:v=1:a=0[base]')
     # overlays: title for the whole video, location per scene, subtitle per line
     layers = [('title', 0.0, tl['total'])] + \
-             [(f'loc_{i}', s['start'], s['end']) for i, s in enumerate(tl['scenes'])] + \
+             [(f'loc_{i}', s['start'], s['end']) for i, s in enumerate(tl['scenes']) if SHOW_LOC] + \
              [(f'sub_{s["id"]}', s['start'], s['end']) for s in tl['subs']]
     cur, k = 'base', nc
     for j, (name, a, b) in enumerate(layers):
