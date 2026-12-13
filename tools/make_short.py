@@ -42,6 +42,8 @@ def parse(ep):
     for i, ln in enumerate(lines):
         if m := re.match(r'^제목:\s*(.+?)\s*\|\s*(.+)$', ln):
             head['jp'], head['kr'] = m[1], m[2]
+        elif m := re.match(r'^라벨:\s*(.+)$', ln):       # optional small chip above the title, e.g. 편의점 #1
+            head['chip'] = m[1].strip()
         elif m := re.match(r'^##\s*장면\s*\d+\s*\|\s*(.+?)\s*\|\s*(.+)$', ln):
             events.append(('scene', m[1], m[2]))
         elif m := re.match(r'^\[컷:\s*(.+?)\]', ln):
@@ -155,7 +157,7 @@ def main():
     out_dir = ep / 'output'
     work = out_dir / 'work'
     work.mkdir(parents=True, exist_ok=True)
-    states = {'title': {'jp': head['jp'], 'kr': head['kr'], 'chip': 'N5 · コンビニ'},
+    states = {'title': {'jp': head['jp'], 'kr': head['kr'], 'chip': head.get('chip', '')},
               'locs': [{'id': i, 'jp': s['jp'], 'kr': s['kr']} for i, s in enumerate(tl['scenes'])],
               'subs': tl['subs']}
     (work / 'states.json').write_text(json.dumps(states, ensure_ascii=False, indent=1), encoding='utf-8')

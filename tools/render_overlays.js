@@ -50,7 +50,7 @@ function page(body) {
   const browser = await chromium.launch();
   const pg = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
   const shots = [];
-  shots.push(['title', `<div class="title"><div class="chip">${esc(st.title.chip)}</div>
+  shots.push(['title', `<div class="title">${st.title.chip ? `<div class="chip">${esc(st.title.chip)}</div>` : ''}
       <div class="jp">${esc(st.title.jp)}</div><div class="kr krf">${esc(st.title.kr)}</div></div>`]);
   for (const l of st.locs)
     shots.push([`loc_${l.id}`, `<div class="loc"><span class="band">${esc(l.jp)}　<span class="kr">${esc(l.kr)}</span></span></div>`]);
