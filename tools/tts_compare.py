@@ -1,6 +1,7 @@
 """Read the test-short script aloud with one TTS engine and join it into a single dialogue file.
 Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox|azure [역할=캐릭터/스타일 ...]
        python3 tools/tts_compare.py azure_list / azure_audition   # needs AZURE_SPEECH_KEY + AZURE_SPEECH_REGION
+       python3 tools/tts_compare.py azure_variants   # extra takes of lines listed in AZ_VARIANTS -> voice/azure_variants/
        python3 tools/tts_compare.py voicevox_list   # installed VOICEVOX voices
        python3 tools/tts_compare.py audition        # sample every candidate voice into voice/audition/
        python3 tools/tts_compare.py audition_join   # join existing samples into all_<role>.mp3 + time list
@@ -59,8 +60,8 @@ def parse_script():
     for line in (EP / 'script.txt').read_text(encoding='utf-8').splitlines():
         if m := re.match(r'^(\S+?)\((.*?)\):\s*(.+)$', line):
             items.append(('line', m[1], m[2], m[3]))
-        elif re.match(r'^\[쉼:', line):
-            items.append(('pause',))
+        elif m := re.match(r'^\[쉼:\s*([\d.]*)', line):
+            items.append(('pause', float(m[1] or PAUSE)))
     return items
 
 def say_openai(speaker, tag, text, out, cast='openai'):
@@ -215,10 +216,22 @@ def az_conf():
 def az_voice(name):
     return name if name.startswith('ja-JP-') else f'ja-JP-{name}Neural'
 
-def az_synth(voice, style, text, out):
+# Lines that need acting beyond plain text: script text -> takes (label, SSML body). The first take is used by
+# `azure`; `azure_variants` renders all of them to choose from. contour = (position, pitch change) points.
+AZ_VARIANTS = {
+    'え…？': [
+        ('A_rising',   '<prosody rate="-10%" contour="(0%,-5%) (60%,+10%) (100%,+60%)">え？</prosody>'),
+        ('B_ett',      '<prosody contour="(0%,+0%) (100%,+50%)">えっ？</prosody>'),
+        ('C_stammer',  'え<break time="250ms"/><prosody contour="(0%,+5%) (100%,+55%)">えっ？</prosody>'),
+        ('D_long',     '<prosody rate="-20%" contour="(0%,-10%) (40%,-10%) (100%,+70%)">ええ？</prosody>'),
+        ('E_e_ett',    '<prosody pitch="+8%" contour="(0%,+0%) (100%,+45%)">え、えっ？</prosody>'),
+    ],
+}
+
+def az_synth(voice, style, text, out, raw_body=None):
     from xml.sax.saxutils import escape
     key, base = az_conf()
-    body = escape(text)
+    body = raw_body if raw_body is not None else escape(text)
     for word, reading in TTS_READINGS.items():
         body = body.replace(escape(word), f'<sub alias="{reading}">{escape(word)}</sub>')
     if style:
@@ -233,7 +246,29 @@ def az_synth(voice, style, text, out):
 
 def say_azure(speaker, tag, text, out):
     voice, style = CAST['azure'][speaker]
-    az_synth(voice, style, text, out)
+    take = AZ_VARIANTS.get(text, [(None, None)])[0][1]
+    az_synth(voice, style, text, out, raw_body=take)
+
+def azure_variants():
+    """Render every take in AZ_VARIANTS for the speaker who says that line; joined into one file to compare."""
+    d = EP / 'voice' / 'azure_variants'
+    d.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for it in parse_script():
+        if it[0] != 'line':
+            continue
+        n += 1
+        _, speaker, tag, text = it
+        if text not in AZ_VARIANTS:
+            continue
+        voice, style = CAST['azure'][speaker]
+        files, labels = [], []
+        for label, body in AZ_VARIANTS[text]:
+            f = d / f'{n:02d}_{speaker}_{label}.wav'
+            az_synth(voice, style, text, f, raw_body=body)
+            files.append(f); labels.append(label)
+            print(f'{n:02d} {speaker} {label}')
+        join_files(files, d / f'{n:02d}_takes.mp3', labels, gap=1.2)
 
 def az_voices():
     key, base = az_conf()
@@ -308,7 +343,7 @@ def main(engine):
     parts, n = [], 0
     for it in parse_script():
         if it[0] == 'pause':
-            parts.append(('sil', PAUSE)); continue
+            parts.append(('sil', it[1])); continue
         _, speaker, tag, text = it
         n += 1
         f = d / f'{n:02d}_{speaker}.wav'
@@ -354,6 +389,8 @@ if __name__ == '__main__':
         azure_list()
     elif cmd == 'azure_audition':
         azure_audition()
+    elif cmd == 'azure_variants':
+        azure_variants()
     elif cmd == 'audition_pick':
         audition_join(picks=VV_PICKS)
     else:

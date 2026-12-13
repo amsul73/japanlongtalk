@@ -51,8 +51,8 @@ def parse(ep):
             events.append(('cut', m[1]))
         elif re.match(r'^\[효과음:', ln):
             events.append(('chime',))
-        elif re.match(r'^\[쉼:', ln):
-            events.append(('pause',))
+        elif m := re.match(r'^\[쉼:\s*([\d.]*)', ln):
+            events.append(('pause', float(m[1] or PAUSE)))
         elif m := re.match(r'^(\S+?)\((.*?)\):\s*(.+)$', ln):
             kr = lines[i + 1][1:].strip() if i + 1 < len(lines) and lines[i + 1].startswith('=') else ''
             events.append(('line', m[1], m[2], m[3], kr))
@@ -69,7 +69,7 @@ def timeline(ep, events, voice):
         elif ev[0] == 'chime':
             chimes.append(t); t += CHIME_LEN
         elif ev[0] == 'pause':
-            t += PAUSE
+            t += ev[1]
         elif ev[0] == 'line':
             n += 1
             _, who, tag, jp, kr = ev
