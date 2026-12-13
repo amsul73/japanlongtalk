@@ -5,10 +5,13 @@ Usage:
   python tools/make_sentence_longform.py longform/sample01/sentences.json --tts dummy # silent timing test
 Output: <dir>/out/<name>.mp4 and <name>_description.txt (chapters)
 
-Per sentence (round mode "full"): Korean voice -> 3 s countdown -> Japanese (Nanami) -> 3 s -> Japanese (Keita -15%) -> 3 s
-Per sentence (round mode "ja_only", optional): Japanese (Nanami) -> 2 s -> Japanese (Keita -15%) -> 2.5 s
+Round modes (per sentence):
+  learn  : Korean -> 3,2,1 -> Japanese (Nanami) -> 3 s -> Japanese (Keita -15%) -> 3 s
+  shadow : Korean -> Japanese slow (Keita -15%) -> "repeat aloud" pause (scaled to sentence length) -> Japanese (Nanami) -> 2 s
+  quiz   : Japanese first (meaning hidden) -> 3,2,1 "what does it mean?" -> Korean -> Japanese again; order shuffled per chapter
+  ja_only: Japanese (Nanami) -> 2 s -> Japanese (Keita -15%) -> 2.5 s
 """
-import argparse, shutil, subprocess, sys, tempfile
+import argparse, random, shutil, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
@@ -86,7 +89,7 @@ def band_text(img, cx, y, text, f, fill, pad=(30, 14), alpha=170, maxw=W - 140):
     return y + h + pad[1]
 
 
-def pill(img, xy, text, f, anchor_right=False, fill=(255, 255, 255), bg=(10, 10, 14, 170)):
+def pill(img, xy, text, f, anchor_right=False, fill=(255, 255, 255), bg=(10, 10, 14, 170), center=False):
     ov = Image.new("RGBA", img.size)
     d = ImageDraw.Draw(ov)
     l, t, r, b = d.textbbox((0, 0), text, font=f)
@@ -94,15 +97,21 @@ def pill(img, xy, text, f, anchor_right=False, fill=(255, 255, 255), bg=(10, 10,
     x, y = xy
     if anchor_right:
         x -= w + 44
+    if center:
+        x -= (w + 44) // 2
     d.rounded_rectangle([x, y, x + w + 44, y + h + 28], radius=(h + 28) // 2, fill=bg)
     d.text((x + 22 - l, y + 14 - t), text, font=f, fill=fill)
     img.alpha_composite(ov)
 
 
-def progress(img, frac):
+def progress(img, frac, col=(255, 214, 102)):
     d = ImageDraw.Draw(img)
     d.rectangle([0, H - 10, W, H], fill=(0, 0, 0, 120))
-    d.rectangle([0, H - 10, int(W * frac), H], fill=(255, 214, 102, 255))
+    d.rectangle([0, H - 10, int(W * frac), H], fill=tuple(col) + (255,))
+
+
+def rcol(rnd):
+    return tuple(rnd.get("color", (255, 214, 102)))
 
 
 class Painter:
@@ -116,38 +125,45 @@ class Painter:
 
     def header(self, im, ch, idx, n, rnd):
         pill(im, (56, 44), f"{ch['name_ko']} · {ch['name_ja']}   {idx} / {n}", font(42, KR))
-        pill(im, (W - 56, 44), rnd["label"], font(42, KR), anchor_right=True, fill=(255, 214, 102))
+        pill(im, (W - 56, 44), rnd["label"], font(42, KR), anchor_right=True, fill=rcol(rnd))
 
-    def sentence(self, ch, idx, n, rnd, s, show_ja, count=None, done=0):
+    def sentence(self, ch, idx, n, rnd, s, show, count=None, hint=None, done=0):
+        """show: "ko" (Korean only), "ja" (Japanese + reading, meaning hidden) or "all"."""
         im = self.bg(ch["image"])
         self.header(im, ch, idx, n, rnd)
-        if not show_ja:
+        col = rcol(rnd)
+        if show == "ko":
             band_text(im, W // 2, 660, s["ko"], (120, KR, True), (255, 255, 255))
             if count:
                 d = ImageDraw.Draw(im)
                 cx, cy, r = W // 2, 900, 56
-                d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 214, 102), width=6, fill=(10, 10, 14, 170))
+                d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=col, width=6, fill=(10, 10, 14, 170))
                 f = font(64, JP)
                 l, t, rr, b = d.textbbox((0, 0), str(count), font=f)
-                d.text((cx - (rr - l) / 2 - l, cy - (b - t) / 2 - t), str(count), font=f, fill=(255, 214, 102))
+                d.text((cx - (rr - l) / 2 - l, cy - (b - t) / 2 - t), str(count), font=f, fill=col)
         else:
             y = band_text(im, W // 2, 590, s["reading"], (60, JP, False), (255, 230, 160), pad=(24, 10))
             y = band_text(im, W // 2, y + 26, s["ja"], (132, JP, True), (255, 255, 255))
-            band_text(im, W // 2, y + 34, s["ko"], (80, KR, False), (225, 225, 225))
-        progress(im, done / self.total)
+            if show == "all":
+                band_text(im, W // 2, y + 34, s["ko"], (80, KR, False), (225, 225, 225))
+            elif count:
+                band_text(im, W // 2, y + 34, f"무슨 뜻일까요?   {count}", (80, KR, True), col)
+        if hint:
+            pill(im, (W // 2 - 10, 44), hint, font(42, KR), fill=(20, 20, 24), bg=col + (235,), center=True)
+        progress(im, done / self.total, col)
         return im
 
-    def card(self, image, big, small=None, top=None, done=0):
+    def card(self, image, big, small=None, top=None, done=0, col=(255, 214, 102)):
         im = self.bg(image)
         ov = Image.new("RGBA", im.size, (0, 0, 0, 90))
         im.alpha_composite(ov)
         y = 560
         if top:
-            y = band_text(im, W // 2, y, top, (56, KR, True), (255, 214, 102), pad=(24, 10)) + 36
+            y = band_text(im, W // 2, y, top, (56, KR, True), col, pad=(24, 10)) + 36
         y = band_text(im, W // 2, y, big, (120, KR, True), (255, 255, 255)) + 36
         if small:
             band_text(im, W // 2, y, small, (68, JP, False), (230, 230, 230))
-        progress(im, done / self.total)
+        progress(im, done / self.total, col)
         return im
 
 
@@ -173,21 +189,37 @@ def build(data, base, audio, frames_dir):
         for ci, ch in enumerate(data["chapters"]):
             chapters.append((t, f"{rnd['label'].split('·')[0].strip()} {ch['name_ko']}"))
             pre = (silence(0.4) + audio.line(rnd["say_ko"], VOICE_KO) + silence(0.8)) if ci == 0 else b""
-            add(p.card(ch["image"], f"{ch['name_ko']}  {ch['name_ja']}", None, top=rnd["label"], done=done),
+            add(p.card(ch["image"], f"{ch['name_ko']}  {ch['name_ja']}", None, top=rnd["label"], done=done, col=rcol(rnd)),
                 pre + silence(0.4) + audio.line(ch["name_ko"], VOICE_KO) + silence(1.4))
-            n = len(ch["sentences"])
-            for si, s in enumerate(ch["sentences"], 1):
+            order = list(ch["sentences"])
+            if rnd["mode"] == "quiz":  # shuffle so the order cannot be memorised
+                random.Random(f"{ri}-{ci}-{ch['name_ko']}").shuffle(order)
+            n = len(order)
+            for si, s in enumerate(order, 1):
                 ja1 = audio.line(say(s), VOICE_JA)
                 ja2 = audio.line(say(s), VOICE_JA2, RATE_JA2)
-                if rnd["mode"] == "full":
-                    add(p.sentence(ch, si, n, rnd, s, False, done=done), silence(0.3) + audio.line(s["ko"], VOICE_KO))
+                ko = audio.line(s["ko"], VOICE_KO)
+                S = lambda show, **k: p.sentence(ch, si, n, rnd, s, show, done=done, **k)
+                mode = rnd["mode"]
+                if mode in ("learn", "full"):   # KR -> 3,2,1 -> JP -> JP slow
+                    add(S("ko"), silence(0.3) + ko)
                     for c in (3, 2, 1):
-                        add(p.sentence(ch, si, n, rnd, s, False, count=c, done=done), silence(1.0))
-                    add(p.sentence(ch, si, n, rnd, s, True, done=done), ja1 + silence(3.0) + ja2 + silence(3.0))
-                else:
-                    add(p.sentence(ch, si, n, rnd, s, True, done=done), silence(0.3) + ja1 + silence(2.0) + ja2 + silence(2.5))
+                        add(S("ko", count=c), silence(1.0))
+                    add(S("all"), ja1 + silence(3.0) + ja2 + silence(3.0))
+                elif mode == "shadow":          # KR -> JP slow -> time to repeat aloud -> JP natural
+                    add(S("ko"), silence(0.3) + ko + silence(0.5))
+                    add(S("all"), ja2 + silence(0.3))
+                    add(S("all", hint="따라 말해 보세요"), silence(max(2.0, 1.3 * len(ja1) / 2 / SR + 0.5)))
+                    add(S("all"), ja1 + silence(2.0))
+                elif mode == "quiz":            # JP first -> guess -> KR -> JP again
+                    add(S("ja"), silence(0.3) + ja1)
+                    for c in (3, 2, 1):
+                        add(S("ja", count=c), silence(1.0))
+                    add(S("all"), ko + silence(0.6) + ja1 + silence(2.0))
+                else:                           # ja_only
+                    add(S("all"), silence(0.3) + ja1 + silence(2.0) + ja2 + silence(2.5))
                 done += 1
-    add(p.card(first["image"], "수고하셨어요!", "お疲れさまでした", done=done), silence(0.5) + silence(2.5))
+    add(p.card(first["image"], "수고하셨어요!", "お疲れさまでした", done=done), silence(0.5) + silence(3.0))
     return segs, b"".join(pcm_all), chapters
 
 
@@ -213,8 +245,8 @@ def main():
     mp4 = out / f"{stem}.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
                     "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", str(work / "a.pcm"),
-                    "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-tune", "stillimage",
-                    "-crf", "22", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart",
+                    "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-tune", "stillimage",
+                    "-g", "600", "-crf", "23", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-shortest", "-movflags", "+faststart",
                     str(mp4)], check=True)
     total = len(pcm) / 2 / SR
 
