@@ -36,7 +36,7 @@ CAST = {
         '미사키': ('nova', "A cheerful, warm Japanese woman in her 20s speaking natural Tokyo Japanese to a close friend."),
         '점원': ('sage', "A polite young Japanese convenience-store clerk using a bright, clear customer-service tone."),
     },
-    'edge': {    # Microsoft Edge read-aloud voices (same as the existing shorts channel).
+    'edge': {    # Microsoft Edge read-aloud voices, same as the japaneseword-shorts channel (Nanami / Keita, rate +0%).
                  # Only Keita and Nanami exist for ja-JP, so the clerk is Nanami pitched up and a bit faster.
         '준': ('ja-JP-KeitaNeural', '+0%', '+0Hz'),
         '미사키': ('ja-JP-NanamiNeural', '+0%', '+0Hz'),
@@ -80,6 +80,8 @@ def say_openai(speaker, tag, text, out, cast='openai'):
 def say_edge(speaker, tag, text, out):
     import asyncio, edge_tts
     voice, rate, pitch = CAST['edge'][speaker]
+    for word, reading in TTS_READINGS.items():   # Edge takes no SSML, so swap in the reading (subtitles keep kanji)
+        text = text.replace(word, reading)
     mp3 = out.with_suffix('.mp3')
     asyncio.run(edge_tts.Communicate(text, voice, rate=rate, pitch=pitch).save(str(mp3)))
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(mp3), str(out)], check=True)
@@ -200,7 +202,7 @@ def join_files(files, out, labels, gap=1.0):
 
 # ---------- Azure AI Speech ----------
 # TTS-only readings (subtitles keep the original text). Edge/Azure Nanami read 温めますか as ぬくめますか.
-AZURE_READINGS = {'温めますか': 'あたためますか', '温かい': 'あたたかい'}
+TTS_READINGS = {'温めますか': 'あたためますか', '温かい': 'あたたかい'}
 
 def az_conf():
     import os
@@ -217,7 +219,7 @@ def az_synth(voice, style, text, out):
     from xml.sax.saxutils import escape
     key, base = az_conf()
     body = escape(text)
-    for word, reading in AZURE_READINGS.items():
+    for word, reading in TTS_READINGS.items():
         body = body.replace(escape(word), f'<sub alias="{reading}">{escape(word)}</sub>')
     if style:
         body = f'<mstts:express-as style="{style}">{body}</mstts:express-as>'
