@@ -26,6 +26,15 @@ def duration(f):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)],
                                 capture_output=True, text=True, check=True).stdout)
 
+TRIM = ('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03,areverse,'
+        'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,areverse')
+
+def trimmed(wav, out):
+    """Copy of a line clip without its leading/trailing silence (Azure/Edge add ~1s each side)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    run(['ffmpeg', '-v', 'error', '-y', '-i', str(wav), '-af', TRIM, '-ar', '48000', str(out)])
+    return out
+
 def parse(ep):
     """Script -> header + ordered events (scene, cut, chime, line, pause)."""
     lines = (ep / 'script.txt').read_text(encoding='utf-8').splitlines()
@@ -61,7 +70,10 @@ def timeline(ep, events, voice):
         elif ev[0] == 'line':
             n += 1
             _, who, tag, jp, kr = ev
-            wav = ep / 'voice' / voice / f'{n:02d}_{who}.wav'
+            src = ep / 'voice' / voice / f'{n:02d}_{who}.wav'
+            if not src.exists():
+                raise SystemExit(f'missing voice clip: {src}')
+            wav = trimmed(src, ep / 'output' / 'work' / 'clips' / f'{n:02d}.wav')
             d = duration(wav)
             clips.append({'start': t, 'wav': str(wav)})
             name, color = WHO.get(who, (who, '#888'))
