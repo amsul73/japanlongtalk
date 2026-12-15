@@ -27,6 +27,9 @@ class Song:
         self.events.append((t0, mido.Message('note_on', channel=ch, note=pitch, velocity=max(1, min(127, vel)))))
         self.events.append((t1, mido.Message('note_off', channel=ch, note=pitch, velocity=0)))
 
+    def cc(self, name, beat, control, value):
+        self.events.append((int(beat * TPB), mido.Message('control_change', channel=self.ch[name], control=control, value=value)))
+
     def save(self, path):
         mid = mido.MidiFile(ticks_per_beat=TPB)
         tr = mido.MidiTrack(); mid.tracks.append(tr)
@@ -78,6 +81,7 @@ def track_b():
     s.inst('ep', 4, 0, vol=96, reverb=55)                 # electric piano
     s.inst('bass', 33, 1, vol=86, reverb=15)              # fingered bass
     s.inst('vib', 11, 2, vol=70, pan=80, reverb=70)       # vibraphone
+    s.inst('pad', 89, 3, vol=58, reverb=80)               # warm pad: holds each chord so the bed never drops out
     s.inst('dr', 0, 9, vol=70, reverb=25)
     sw = 1 / 6                                             # swing: off-beat 8ths pushed late
     prog = [(41, [52, 57, 60, 64]), (40, [50, 55, 59, 62]), (38, [48, 53, 57, 60]), (43, [53, 57, 59, 64])]  # Fmaj7 Em7 Dm7 G9sus
@@ -85,11 +89,14 @@ def track_b():
             [(None, 2), (69, .5 + sw), (72, .5 - sw), (74, 1)], [(72, 3), (None, 1)]]
     for i in range(18):
         b, (root, ch) = i * 4, prog[i % 4]
-        for at, ln, v in ((0, 1.4, 64), (1.5 + sw, 1.2, 54), (3, .9, 48)):
+        s.cc('ep', b, 64, 0); s.cc('ep', b + 0.05, 64, 127)  # re-pedal each bar: chords ring into the next one
+        for at, ln, v in ((0, 1.6 + sw, 64), (1.5 + sw, 1.4 - sw, 54), (3, 1.05, 48)):
             for j, p in enumerate(ch):
                 s.note('ep', b + at + j * 0.02, p, ln, v + random.randint(-5, 5))
-        s.note('bass', b, root - 12, 1.4, 80); s.note('bass', b + 1.5 + sw, root - 12, .4, 64)
-        s.note('bass', b + 2.5 + sw, root - 5, 1.2, 70)
+        for j, p in enumerate(ch):
+            s.note('pad', b, p, 4.05, 44)
+        s.note('bass', b, root - 12, 1.6 + sw, 80); s.note('bass', b + 1.5 + sw, root - 12, 1.0 - sw, 64)
+        s.note('bass', b + 2.5 + sw, root - 5, 1.55 - sw, 70)
         if i >= 2:                                         # drums come in at bar 3
             for k in range(8):
                 s.note('dr', b + k * .5 + (sw if k % 2 else 0), 42, .3, (40 if k % 2 else 52) + random.randint(-6, 6))
@@ -99,6 +106,7 @@ def track_b():
                 s.note('dr', b + at, 37 if i % 4 else 38, .5, 58)
         if 6 <= i < 16:
             melody(s, 'vib', b, lick[i % 4], vel=60)
+    s.cc('ep', 72, 64, 0); s.cc('ep', 72.05, 64, 127)
     s.note('ep', 72, 41, 4, 50)
     for j, p in enumerate([53, 57, 60, 64]):
         s.note('ep', 72 + j * .05, p, 4, 50)
