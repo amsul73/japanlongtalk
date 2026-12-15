@@ -253,8 +253,7 @@ def main():
     def ts(x):
         x = int(x)
         return f"{x // 3600}:{x % 3600 // 60:02d}:{x % 60:02d}" if x >= 3600 else f"{x // 60}:{x % 60:02d}"
-    desc = [data["title"], "", *(f"{ts(c[0])} {c[1]}" for c in chapters), "",
-            "음성: Microsoft Edge TTS (ko-KR-SunHi, ja-JP-Nanami, ja-JP-Keita)"]
+    desc = [data["title"], "", *(f"{ts(c[0])} {c[1]}" for c in chapters)]  # no TTS credit line (user's choice)
     (out / f"{stem}_description.txt").write_text("\n".join(desc), encoding="utf-8")
     shutil.rmtree(work)
     print(f"{mp4}  {ts(total)}  ({total:.1f}s, {len(segs)} segments)")

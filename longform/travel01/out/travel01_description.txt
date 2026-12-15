@@ -25,5 +25,3 @@
 1:08:26 3회차 쇼핑
 1:11:18 3회차 관광·길 묻기
 1:14:16 3회차 곤란할 때
-
-음성: Microsoft Edge TTS (ko-KR-SunHi, ja-JP-Nanami, ja-JP-Keita)
