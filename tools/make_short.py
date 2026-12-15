@@ -1,8 +1,9 @@
 """Build a vertical (1080x1920) situational-drama short from an episode folder.
 
-Usage: python3 tools/make_short.py [episode_dir] [voice_set]
+Usage: python3 tools/make_short.py [episode_dir] [voice_set] [bgm]
   episode_dir : default episodes/test01_bento
   voice_set   : folder under <episode>/voice with NN_<speaker>.wav per line (default openai_c)
+  bgm         : track name in bgm/ (e.g. B_lofi); overrides the script's [BGM: name] line, 'none' for no music
 
 Needs: ffmpeg/ffprobe, node + playwright (tools/render_overlays.js) for the text overlays.
 Output: <episode>/output/short.mp4 (+ timeline.json)
@@ -18,6 +19,7 @@ CHIME_LEN = 1.0
 SHOW_LOC = False                        # location tag (e.g. コンビニ・レジ) top-left of the picture; off since 2026-12-13
 ZOOM = 0.07                             # Ken Burns zoom amount per cut
 WHO = {'준': ('ジュン', '#4a8fd8'), '미사키': ('ミサキ', '#e07a8f'), '점원': ('店員', '#3fa66b')}
+BGM_GAIN_DB = -22        # bgm/*.mp3 are -16 LUFS; -22 dB puts them ~24 LU under the dialogue (user, 2026-12-15)
 TAG_NOTE = {'속삭임': 'ひそひそ'}
 
 def run(cmd):
@@ -43,6 +45,8 @@ def parse(ep):
     for i, ln in enumerate(lines):
         if m := re.match(r'^제목:\s*(.+?)\s*\|\s*(.+)$', ln):
             head['jp'], head['kr'] = m[1], m[2]
+        elif (m := re.match(r'^\[BGM:\s*(.+?)\]', ln)) and 'bgm' not in head:
+            head['bgm'] = m[1].strip()
         elif m := re.match(r'^라벨:\s*(.+)$', ln):       # optional small chip above the title, e.g. 편의점 #1
             head['chip'] = m[1].strip()
         elif m := re.match(r'^##\s*장면\s*\d+\s*\|\s*(.+?)\s*\|\s*(.+)$', ln):
@@ -100,7 +104,7 @@ def find_image(ep, name):
             return f
     raise SystemExit(f'image not found for cut: {name}')
 
-def build_audio(tl, out):
+def build_audio(tl, out, bgm=None):
     """Place each line (and a soft generic door chime) at its time, then loudness-normalise for YouTube."""
     args, parts = [], []
     for i, c in enumerate(tl['clips']):
@@ -116,10 +120,19 @@ def build_audio(tl, out):
         k += 2
     labels = ''.join(f'[a{i}]' for i in range(len(tl['clips']))) + ''.join(f'[ch{j}]' for j in range(len(tl['chimes'])))
     n = len(tl['clips']) + len(tl['chimes'])
-    filt = ';'.join(parts) + f';{labels}amix=inputs={n}:normalize=0:duration=longest,apad,atrim=0:{tl["total"]:.3f},' \
-                             'loudnorm=I=-14:TP=-1.5:LRA=11[out]'
+    T = tl['total']
+    filt = ';'.join(parts) + f';{labels}amix=inputs={n}:normalize=0:duration=longest,apad,atrim=0:{T:.3f},' \
+                             'loudnorm=I=-14:TP=-1.5:LRA=11'
+    filt += '[out]'
+    voice = out.with_name('voice.wav') if bgm else out
     run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt, '-map', '[out]',
-         '-ar', '48000', '-c:a', 'pcm_s16le', str(out)])
+         '-ar', '48000', '-c:a', 'pcm_s16le', str(voice)])
+    if bgm:   # music under the normalised dialogue, looped if shorter (separate pass: loudnorm + amix in one graph lost the tail)
+        run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(voice), '-stream_loop', '-1', '-i', str(bgm), '-filter_complex',
+             f'[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={BGM_GAIN_DB}dB,'
+             f'afade=t=in:d=0.5,afade=t=out:st={T - 2:.3f}:d=2[bg];'
+             f'[0:a][bg]amix=inputs=2:normalize=0:duration=first,atrim=0:{T:.3f},alimiter=limit=0.84:level=disabled[out]',
+             '-map', '[out]', '-ar', '48000', '-c:a', 'pcm_s16le', str(out)])
 
 def build_video(ep, tl, ov, audio, out):
     args, f = [], []
@@ -167,7 +180,11 @@ def main():
               'subs': tl['subs']}
     (work / 'states.json').write_text(json.dumps(states, ensure_ascii=False, indent=1), encoding='utf-8')
     run(['node', str(ROOT / 'tools' / 'render_overlays.js'), str(work / 'states.json'), str(work / 'overlays')])
-    build_audio(tl, work / 'audio.wav')
+    name = sys.argv[3] if len(sys.argv) > 3 else head.get('bgm')
+    bgm = ROOT / 'bgm' / f'{name}.mp3' if name and name != 'none' else None
+    if bgm and not bgm.exists():
+        print(f'(BGM "{name}" not found in bgm/, rendering without music)'); bgm = None
+    build_audio(tl, work / 'audio.wav', bgm)
     out = out_dir / 'short.mp4'
     build_video(ep, tl, work / 'overlays', work / 'audio.wav', out)
     (out_dir / 'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding='utf-8')
