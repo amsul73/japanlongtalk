@@ -44,13 +44,10 @@ def thumb_a():
     """A: big-text style (the format competitors use), dark blurred scene behind."""
     im = bg("bg_airport.png", dark=0.45, blur=3)
     d = ImageDraw.Draw(im)
-    text(d, (W // 2, 170), "그냥 틀어만 두세요", f(92), YEL, 9)
-    text(d, (W // 2, 330), "여행 일본어", f(150), WHITE, 12)
-    runs(d, W // 2, 500, [("필수 ", WHITE), ("100", YEL), ("문장", WHITE)], f(150), 12)
+    text(d, (W // 2, 150), "그냥 틀어만 두세요", f(116), YEL, 11)
+    text(d, (W // 2, 360), "여행 일본어", f(190), WHITE, 15)
+    runs(d, W // 2, 580, [("필수 ", WHITE), ("100", YEL), ("문장", WHITE)], f(190), 15)
     badge(d, (40, 30), "#1", f(52), BLACK, YEL)
-    badge(d, (W - 300, 34), "3단계 반복", f(44), WHITE, (220, 40, 50))
-    d.rectangle([0, H - 86, W, H], fill=(0, 0, 0, 170))
-    text(d, (W // 2, H - 44), "공항 · 전철 · 호텔 · 편의점 · 식당 · 쇼핑", f(40), WHITE, 0)
     return im
 
 
