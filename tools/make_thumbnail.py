@@ -1,5 +1,5 @@
 """Vertical (1080x1920) Shorts thumbnail: one scene cut, cropped around a character, with a big hook text.
-Usage: python3 tools/make_thumbnail.py [episode_dir]
+Usage: python3 tools/make_thumbnail.py [episode_dir] [spec.json] [out_name]
 Reads <episode>/thumbnail.json, writes <episode>/output/thumbnail.png.
 Text stays inside the middle of the frame: feeds and search may crop the top and bottom of a Shorts cover."""
 import base64, io, json, subprocess, sys
@@ -53,13 +53,14 @@ body {{ width: {W}px; height: {H}px; overflow: hidden; background: #111; positio
 
 def main():
     ep = ROOT / (sys.argv[1] if len(sys.argv) > 1 else 'episodes/test01_bento')
-    spec = json.loads((ep / 'thumbnail.json').read_text(encoding='utf-8'))
+    spec_path = Path(sys.argv[2]) if len(sys.argv) > 2 else ep / 'thumbnail.json'
+    spec = json.loads(spec_path.read_text(encoding='utf-8'))
     work = ep / 'output' / 'work'; work.mkdir(parents=True, exist_ok=True)
     page = work / 'thumbnail.html'
     src = ep / 'images' / spec['image']
     page.write_text(html(spec, crop_vertical(src, spec['center_x'], H - PIC_TOP), crop_vertical(src, spec['center_x'])),
                     encoding='utf-8')
-    out = ep / 'output' / 'thumbnail.png'
+    out = ep / 'output' / (sys.argv[3] if len(sys.argv) > 3 else 'thumbnail.png')
     subprocess.run(['node', str(ROOT / 'tools' / 'html_to_png.js'), str(page), str(out), str(W), str(H)], check=True)
 
 if __name__ == '__main__':
