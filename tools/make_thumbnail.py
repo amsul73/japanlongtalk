@@ -38,14 +38,15 @@ body {{ width: {W}px; height: {H}px; overflow: hidden; background: #111; positio
   border-top: 30px solid #fff; border-left-width: 10px; }}
 .who {{ font: 700 34px 'Noto Sans JP'; color: #3fa66b; margin-bottom: 6px; }}
 .jp {{ font: 900 92px/1.15 'Noto Sans JP'; color: #1d1d1d; letter-spacing: -2px; word-break: auto-phrase; }}
-.react {{ position: absolute; top: 880px; left: 40px; font: 900 150px 'Noto Sans JP'; color: #ffd23f;
+.react {{ position: absolute; top: {spec.get('react_pos', [40, 880])[1]}px; left: {spec.get('react_pos', [40, 880])[0]}px;
+  font: 900 {spec.get('react_size', 150)}px 'Noto Sans JP'; color: #ffd23f;
   -webkit-text-stroke: 10px #1d1d1d; paint-order: stroke fill; transform: rotate(-8deg); }}
 .hook {{ position: absolute; left: 50px; right: 50px; top: 1270px; text-align: center; font: 900 96px/1.2 'Noto Sans KR';
   color: #fff; text-shadow: 0 6px 18px rgba(0,0,0,.6); word-break: keep-all; }}
 .hook em {{ font-style: normal; color: #ffd23f; }}
 .sub {{ position: absolute; left: 0; right: 0; top: 1540px; text-align: center; font: 700 44px 'Noto Sans KR'; color: #eee; }}
 </style></head><body><div class="bg"></div><div class="pic"></div><div class="shade"></div>
-<div class="bubble"><div class="who">{escape(spec['who'])}</div><div class="jp">{escape(spec['jp'])}</div></div>
+<div class="bubble"><div class="who">{escape(spec['who'])}</div><div class="jp">{escape(spec['jp']).replace(chr(10), '<br>')}</div></div>
 <div class="react">{escape(spec['react'])}</div>
 <div class="hook" lang="ko">{spec['hook_html']}</div>
 <div class="sub" lang="ko">{escape(spec['sub'])}</div>

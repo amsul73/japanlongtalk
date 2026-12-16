@@ -1,5 +1,6 @@
 """Read the test-short script aloud with one TTS engine and join it into a single dialogue file.
-Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox|azure [역할=캐릭터/스타일 ...]
+Usage: python3 tools/tts_compare.py openai|openai_a|openai_b|openai_c|edge|voicevox|azure [episodes/<ep>] [역할=캐릭터/스타일 ...]
+       e.g. python tools/tts_compare.py azure episodes/ep02_pointcard     (episode folder defaults to episodes/test01_bento)
        python3 tools/tts_compare.py azure_list / azure_audition   # needs AZURE_SPEECH_KEY + AZURE_SPEECH_REGION
        python3 tools/tts_compare.py azure_variants   # extra takes of lines listed in AZ_VARIANTS -> voice/azure_variants/
        python3 tools/tts_compare.py voicevox_list   # installed VOICEVOX voices
@@ -45,7 +46,7 @@ CAST = {
     },
     'azure': {   # Azure AI Speech (official API). (voice, speaking style or None)
         '준': ('ja-JP-KeitaNeural', None),          # set A picked 2026-12-10
-        '미사키': ('ja-JP-NanamiNeural', 'chat'),
+        '미사키': ('ja-JP-NanamiNeural', None),     # default style, used from test01 on (2026-12-13)
         '점원': ('ja-JP-MayuNeural', None),
     },
     'voicevox': {  # speaker names / styles, resolved to ids from the engine
@@ -219,6 +220,12 @@ def az_voice(name):
 # Lines that need acting beyond plain text: script text -> takes (label, SSML body). The first take is used by
 # `azure`; `azure_variants` renders all of them to choose from. contour = (position, pitch change) points.
 AZ_VARIANTS = {
+    'ポ、ポイント…？': [   # ep02: Jun is lost; same rising contour as the えっ？ take B
+        ('rising', 'ポ、<prosody rate="-10%" contour="(0%,+0%) (100%,+50%)">ポイント…？</prosody>'),
+    ],
+    'おめし…？': [         # ep03
+        ('rising', '<prosody rate="-10%" contour="(0%,+0%) (100%,+50%)">おめし…？</prosody>'),
+    ],
     'えっ？': [
         ('B_ett',      '<prosody contour="(0%,+0%) (100%,+50%)">えっ？</prosody>'),   # chosen 2026-12-13
         ('A_rising',   '<prosody rate="-10%" contour="(0%,-5%) (60%,+10%) (100%,+60%)">え？</prosody>'),
@@ -373,6 +380,11 @@ if __name__ == '__main__':
     #   python tools/tts_compare.py azure 준=Naoki 미사키=Mayu 점원=Nanami/customerservice
     cmd = sys.argv[1]
     for arg in sys.argv[2:]:
+        if arg.startswith('episodes'):          # episode folder
+            EP = ROOT / arg.rstrip('/\\')
+            if not (EP / 'script.txt').exists():
+                raise SystemExit(f'script.txt 가 없어요: {EP}')
+            continue
         role, voice = arg.split('=', 1)
         name, _, style = voice.partition('/')
         if cmd == 'azure':

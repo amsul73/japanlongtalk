@@ -1,0 +1,14 @@
+{
+  "image": "ep02_cut04_confused_raw.png",
+  "center_x": 0.3,
+  "who": "店員",
+  "jp": "ポイントカードはお持ちですか？",
+  "react": "ポイント？",
+  "hook_html": "차 한 병 샀을 뿐인데<br><em>무슨 카드요?</em>",
+  "sub": "편의점 일본어 #2",
+  "react_pos": [
+    20,
+    880
+  ],
+  "react_size": 100
+}

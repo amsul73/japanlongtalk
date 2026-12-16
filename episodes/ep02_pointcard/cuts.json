@@ -1,0 +1,37 @@
+{
+  "ep02_cut01_street": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "WALK"],
+    "who": ["JUN", "MISAKI"],
+    "scene": "a quiet Japanese residential street on a sunny afternoon, a small convenience store with a plain sign (no text) a little ahead. Jun and Misaki walk side by side toward the store. Misaki fans herself lightly with one hand, a little thirsty, smiling; Jun smiles and nods. Bright daylight, soft shadows, blue sky. Full bodies visible, wide shot."
+  },
+  "ep02_cut02_shelf": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "STORE"],
+    "who": ["JUN", "MISAKI"],
+    "scene": "inside the same convenience store in the daytime, sunlight coming through the front windows. Jun holds a plastic bottle of green tea (plain label, no text) in one hand and happily reaches for a wrapped rice ball (onigiri) on a refrigerated shelf. Misaki stands next to him with her canvas tote bag, smiling. Medium shot from the side of the shelf."
+  },
+  "ep02_cut03_counter": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "STORE"],
+    "who": ["JUN", "MISAKI", "CLERK"],
+    "scene": "at the checkout counter of the same convenience store in the daytime, sunlight through the windows. Jun places a bottle of green tea and a wrapped rice ball on the counter. The clerk behind the counter smiles politely and asks him something. Misaki stands just behind Jun. Medium shot from the side of the counter, register and shelves in the background."
+  },
+  "ep02_cut04_confused": {
+    "refs": ["MAN_BASE", "MAN_SHEET", "cut:ep02_cut03_counter"],
+    "who": ["JUN"],
+    "scene": "close-up of Jun at the same checkout counter in the daytime, looking puzzled and a little flustered, eyebrows raised, eyes wide, a small sweat drop, lips slightly parted. The bright store interior softly blurred in the background."
+  },
+  "ep02_cut05_whisper": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "cut:ep02_cut03_counter"],
+    "who": ["JUN", "MISAKI", "CLERK"],
+    "scene": "at the same checkout counter in the daytime. Misaki leans toward Jun and whispers to him with a playful smile, one hand raised near her mouth. Jun listens with a surprised look. Medium close two-shot; the clerk softly blurred in the background, holding up a small plain card with no text."
+  },
+  "ep02_cut06_pay": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "cut:ep02_cut03_counter"],
+    "who": ["JUN", "MISAKI", "CLERK"],
+    "scene": "at the same checkout counter in the daytime. Jun hands a folded paper banknote (no readable text or numbers) to the clerk, who receives it politely with both hands. A small cash tray sits on the counter. Misaki stands beside Jun, smiling. Medium shot."
+  },
+  "ep02_cut07_ending": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "cut:ep02_cut01_street"],
+    "who": ["JUN", "MISAKI"],
+    "scene": "outside the same convenience store on the same sunny street. Jun and Misaki walk away from the store side by side, smiling at each other. Jun holds the bottle of green tea and a rice ball; Misaki talks to him cheerfully. Bright afternoon light, full bodies visible, wide shot."
+  }
+}

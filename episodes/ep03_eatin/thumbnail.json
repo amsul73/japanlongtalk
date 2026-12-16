@@ -1,0 +1,14 @@
+{
+  "image": "ep03_cut03_confused_raw.png",
+  "center_x": 0.41,
+  "who": "店員",
+  "jp": "店内で\nお召し上がりですか？",
+  "react": "おめし…？",
+  "hook_html": "닭튀김 하나 시켰는데<br><em>오메시…가 뭐야?</em>",
+  "sub": "편의점 일본어 #3",
+  "react_pos": [
+    20,
+    930
+  ],
+  "react_size": 105
+}

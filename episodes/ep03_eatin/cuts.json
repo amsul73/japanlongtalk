@@ -1,0 +1,32 @@
+{
+  "ep03_cut01_walk": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "WALK"],
+    "who": ["JUN", "MISAKI"],
+    "scene": "the same quiet residential street at night, the brightly lit convenience store just ahead. Jun walks with one hand on his stomach, looking hungry and tired with a weak smile. Misaki walks beside him and points toward the convenience store with a cheerful smile. Warm streetlights, full bodies visible, wide shot."
+  },
+  "ep03_cut02_case": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "STORE"],
+    "who": ["JUN", "MISAKI", "CLERK"],
+    "scene": "at the checkout counter of the same convenience store at night. On the counter stands a small heated glass display case with golden fried chicken pieces (karaage) and other fried snacks inside, warm light inside the case. Jun points at the fried chicken through the glass with a hopeful face. The clerk behind the counter smiles and leans toward the case. Misaki stands beside Jun. Medium shot from the side of the counter."
+  },
+  "ep03_cut03_confused": {
+    "refs": ["MAN_BASE", "MAN_SHEET", "cut:ep03_cut02_case"],
+    "who": ["JUN"],
+    "scene": "close-up of Jun at the same counter at night, next to the warm glass snack case, looking puzzled and flustered, eyebrows raised, head tilted slightly, a small sweat drop, lips slightly parted. The store interior softly blurred in the background."
+  },
+  "ep03_cut04_whisper": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "cut:ep03_cut02_case"],
+    "who": ["JUN", "MISAKI", "CLERK"],
+    "scene": "at the same counter at night. Misaki leans toward Jun and whispers to him with a playful smile, one hand raised near her mouth. Jun listens with a surprised look. Medium close two-shot; the clerk softly blurred in the background holding a small paper bag of fried chicken."
+  },
+  "ep03_cut05_pay": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "cut:ep03_cut02_case"],
+    "who": ["JUN", "MISAKI", "CLERK"],
+    "scene": "at the same counter at night. Jun holds his smartphone over a small card-and-phone payment reader on the counter (plain screen, no text). The clerk gestures politely toward the reader with an open hand. A small paper cup of fried chicken pieces with a wooden pick sits on the counter. Misaki stands beside Jun, smiling. Medium shot."
+  },
+  "ep03_cut06_eatin": {
+    "refs": ["MAN_SHEET", "WOMAN_SHEET", "cut:ep03_cut02_case"],
+    "who": ["JUN", "MISAKI"],
+    "scene": "the small eat-in corner inside the same convenience store at night: a narrow counter table facing the front window, with stools. Jun and Misaki sit side by side. Jun eats a piece of hot fried chicken from a paper cup with a wooden pick, a little steam rising, his face happy but surprised by the heat. Misaki watches him and smiles. The dark street outside the window. Medium shot."
+  }
+}
