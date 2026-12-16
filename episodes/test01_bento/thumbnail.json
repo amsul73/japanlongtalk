@@ -1,0 +1,9 @@
+{
+  "image": "cut03_jun_confused_raw.png",
+  "center_x": 0.36,
+  "who": "店員",
+  "jp": "お弁当、温めますか？",
+  "react": "えっ？",
+  "hook_html": "이 말, <em>알아들을 수</em><br><em>있어요?</em>",
+  "sub": "일본 편의점에서 꼭 듣는 말"
+}
