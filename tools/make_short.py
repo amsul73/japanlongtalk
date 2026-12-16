@@ -19,7 +19,8 @@ CHIME_LEN = 1.0
 SHOW_LOC = False                        # location tag (e.g. コンビニ・レジ) top-left of the picture; off since 2026-12-13
 ZOOM = 0.07                             # Ken Burns zoom amount per cut
 WHO = {'준': ('ジュン', '#4a8fd8'), '미사키': ('ミサキ', '#e07a8f'), '점원': ('店員', '#3fa66b')}
-BGM_GAIN_DB = -22        # bgm/*.mp3 are -16 LUFS; -22 dB puts them ~24 LU under the dialogue (user, 2026-12-15)
+BGM_GAIN_DB = -22        # applied after bringing the track to -16 LUFS: ~24 LU under the dialogue (user, 2026-12-15)
+BGM_REF_LUFS = -16       # downloaded tracks differ a lot (Audio Library: -19 to -11 LUFS), so measure and match first
 TAG_NOTE = {'속삭임': 'ひそひそ'}
 
 def run(cmd):
@@ -104,6 +105,12 @@ def find_image(ep, name):
             return f
     raise SystemExit(f'image not found for cut: {name}')
 
+def lufs(f):
+    """Integrated loudness of a file (EBU R128)."""
+    err = subprocess.run(['ffmpeg', '-hide_banner', '-i', str(f), '-af', 'ebur128', '-f', 'null', '-'],
+                         capture_output=True, text=True).stderr
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', err)[-1])
+
 def build_audio(tl, out, bgm=None):
     """Place each line (and a soft generic door chime) at its time, then loudness-normalise for YouTube."""
     args, parts = [], []
@@ -127,9 +134,12 @@ def build_audio(tl, out, bgm=None):
     voice = out.with_name('voice.wav') if bgm else out
     run(['ffmpeg', '-y', '-loglevel', 'error', *args, '-filter_complex', filt, '-map', '[out]',
          '-ar', '48000', '-c:a', 'pcm_s16le', str(voice)])
+    if bgm:
+        gain = BGM_GAIN_DB + (BGM_REF_LUFS - lufs(bgm))
+        print(f'BGM {bgm.name}: gain {gain:+.1f} dB')
     if bgm:   # music under the normalised dialogue, looped if shorter (separate pass: loudnorm + amix in one graph lost the tail)
         run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(voice), '-stream_loop', '-1', '-i', str(bgm), '-filter_complex',
-             f'[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={BGM_GAIN_DB}dB,'
+             f'[1:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain:.2f}dB,'
              f'afade=t=in:d=0.5,afade=t=out:st={T - 2:.3f}:d=2[bg];'
              f'[0:a][bg]amix=inputs=2:normalize=0:duration=first,atrim=0:{T:.3f},alimiter=limit=0.84:level=disabled[out]',
              '-map', '[out]', '-ar', '48000', '-c:a', 'pcm_s16le', str(out)])

@@ -1,3 +1,4 @@
 episodes/*/output/work/
 __pycache__/
 episodes/*/voice/azure_split/
+bgm/library/
