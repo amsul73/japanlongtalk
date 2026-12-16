@@ -4,7 +4,7 @@
 
 ## 장면 1 | 夜の道 | 밤길
 [컷: cut01_walk]
-[BGM: 일상_잔잔]
+[BGM: library/A_Night_Alone]
 
 미사키(웃음): お腹すいたね。
 = 배고프다.
