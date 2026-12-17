@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 longform/travel01/out/*.mp4
 longform/daily01/out/*.mp4
+longform/casual01/out/*.mp4
+longform/life01/out/*.mp4
