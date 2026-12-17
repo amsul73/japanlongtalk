@@ -1,0 +1,21 @@
+name: longform-asr-check
+on:
+  push:
+    branches: [claude/clever-cerf-h0e4wg]
+    paths: ['longform/*/asr_request.txt', 'tools/asr_check_ci.py']
+permissions:
+  contents: write
+jobs:
+  asr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install faster-whisper
+      - run: for f in longform/*/asr_request.txt; do python tools/asr_check_ci.py "$(dirname "$f")/sentences.json"; done
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add longform/*/asr_report.txt
+          git diff --cached --quiet || (git commit -m "Whisper reading check for sentence longform" && git pull --rebase && git push)
