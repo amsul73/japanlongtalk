@@ -6,7 +6,8 @@ Usage: python3 tools/make_short.py [episode_dir] [voice_set] [bgm]
   bgm         : track name in bgm/ (e.g. B_lofi); overrides the script's [BGM: name] line, 'none' for no music
 
 Needs: ffmpeg/ffprobe, node + playwright (tools/render_overlays.js) for the text overlays.
-Output: <episode>/output/short.mp4 (+ timeline.json)
+Output: <episode>/output/short.mp4 (+ timeline.json); optional 4th arg = output file name
+        (e.g. short_tiktok.mp4 rendered with the channel's own BGM)
 """
 import json, re, subprocess, sys
 from pathlib import Path
@@ -195,7 +196,7 @@ def main():
     if bgm and not bgm.exists():
         print(f'(BGM "{name}" not found in bgm/, rendering without music)'); bgm = None
     build_audio(tl, work / 'audio.wav', bgm)
-    out = out_dir / 'short.mp4'
+    out = out_dir / (sys.argv[4] if len(sys.argv) > 4 else 'short.mp4')
     build_video(ep, tl, work / 'overlays', work / 'audio.wav', out)
     (out_dir / 'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'-> {out.relative_to(ROOT)} ({duration(out):.1f}s)')
