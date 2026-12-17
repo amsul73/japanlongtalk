@@ -1,0 +1,296 @@
+{
+ "total": 42.837334000000006,
+ "cuts": [
+  {
+   "start": 0.0,
+   "name": "ep03_cut01_walk",
+   "end": 5.383916
+  },
+  {
+   "start": 5.383916,
+   "name": "ep03_cut02_case",
+   "end": 14.620541999999999
+  },
+  {
+   "start": 14.620541999999999,
+   "name": "ep03_cut03_confused",
+   "end": 16.674124999999997
+  },
+  {
+   "start": 16.674124999999997,
+   "name": "ep03_cut04_whisper",
+   "end": 22.448166999999998
+  },
+  {
+   "start": 22.448166999999998,
+   "name": "ep03_cut05_pay",
+   "end": 31.484209
+  },
+  {
+   "start": 31.484209,
+   "name": "ep03_cut06_eatin",
+   "end": 42.837334000000006
+  }
+ ],
+ "scenes": [
+  {
+   "start": 0.0,
+   "jp": "夜の道",
+   "kr": "밤길",
+   "end": 5.383916
+  },
+  {
+   "start": 5.383916,
+   "jp": "コンビニ・レジ",
+   "kr": "편의점 계산대",
+   "end": 31.484209
+  },
+  {
+   "start": 31.484209,
+   "jp": "イートイン",
+   "kr": "매장 안 테이블",
+   "end": 42.837334000000006
+  }
+ ],
+ "subs": [
+  {
+   "id": "01",
+   "start": 0.8,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "あー、お腹すいた…。",
+   "kr": "아, 배고파….",
+   "end": 2.6710000000000003
+  },
+  {
+   "id": "02",
+   "start": 2.6710000000000003,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "からあげ、食べる？",
+   "kr": "가라아게(닭튀김) 먹을래?",
+   "end": 4.464958
+  },
+  {
+   "id": "03",
+   "start": 4.464958,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "食べる！",
+   "kr": "먹을래!",
+   "end": 5.383916
+  },
+  {
+   "id": "04",
+   "start": 6.383916,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "いらっしゃいませ。",
+   "kr": "어서 오세요.",
+   "end": 7.877916
+  },
+  {
+   "id": "05",
+   "start": 7.877916,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "すみません、これ、一つください。",
+   "kr": "저기요, 이거 하나 주세요.",
+   "end": 10.838833
+  },
+  {
+   "id": "06",
+   "start": 10.838833,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "からあげですね。",
+   "kr": "가라아게 말씀이시죠.",
+   "end": 12.326374999999999
+  },
+  {
+   "id": "07",
+   "start": 12.326374999999999,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "店内でお召し上がりですか？",
+   "kr": "매장에서 드시고 가세요?",
+   "end": 14.620541999999999
+  },
+  {
+   "id": "08",
+   "start": 14.620541999999999,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "おめし…？",
+   "kr": "오메시…?",
+   "end": 16.674124999999997
+  },
+  {
+   "id": "09",
+   "start": 16.674124999999997,
+   "who": "ミサキ・ひそひそ",
+   "color": "#e07a8f",
+   "jp": "「ここで食べますか？」って意味だよ。",
+   "kr": "'여기서 드세요?'라는 뜻이야.",
+   "end": 19.324291999999996
+  },
+  {
+   "id": "10",
+   "start": 19.324291999999996,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "あ！はい、ここで食べます！",
+   "kr": "아! 네, 여기서 먹을게요!",
+   "end": 22.448166999999998
+  },
+  {
+   "id": "11",
+   "start": 22.448166999999998,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "お会計、230円です。",
+   "kr": "계산은 230엔입니다.",
+   "end": 25.227041999999997
+  },
+  {
+   "id": "12",
+   "start": 25.227041999999997,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "スマホでお願いします。",
+   "kr": "휴대폰 결제로 할게요.",
+   "end": 27.053708999999998
+  },
+  {
+   "id": "13",
+   "start": 27.053708999999998,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "こちらにどうぞ。",
+   "kr": "여기에 대 주세요.",
+   "end": 28.596875999999998
+  },
+  {
+   "id": "14",
+   "start": 28.596875999999998,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "ありがとうございました。",
+   "kr": "감사합니다.",
+   "end": 31.484209
+  },
+  {
+   "id": "15",
+   "start": 31.484209,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "おいしい？",
+   "kr": "맛있어?",
+   "end": 32.670667
+  },
+  {
+   "id": "16",
+   "start": 32.670667,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "熱い！でも、おいしい！",
+   "kr": "뜨거워! 그래도 맛있어!",
+   "end": 35.608375
+  },
+  {
+   "id": "17",
+   "start": 35.608375,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "持って帰るときは「持ち帰りで」だよ。",
+   "kr": "가져갈 때는 '포장으로요(持ち帰りで)'라고 해.",
+   "end": 38.977417
+  },
+  {
+   "id": "18",
+   "start": 38.977417,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "持ち帰りで…よし、覚えた！",
+   "kr": "포장으로요… 좋아, 외웠어!",
+   "end": 42.837334000000006
+  }
+ ],
+ "clips": [
+  {
+   "start": 0.8,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/01.wav"
+  },
+  {
+   "start": 2.6710000000000003,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/02.wav"
+  },
+  {
+   "start": 4.464958,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/03.wav"
+  },
+  {
+   "start": 6.383916,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/04.wav"
+  },
+  {
+   "start": 7.877916,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/05.wav"
+  },
+  {
+   "start": 10.838833,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/06.wav"
+  },
+  {
+   "start": 12.326374999999999,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/07.wav"
+  },
+  {
+   "start": 14.620541999999999,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/08.wav"
+  },
+  {
+   "start": 16.674124999999997,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/09.wav"
+  },
+  {
+   "start": 19.324291999999996,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/10.wav"
+  },
+  {
+   "start": 22.448166999999998,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/11.wav"
+  },
+  {
+   "start": 25.227041999999997,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/12.wav"
+  },
+  {
+   "start": 27.053708999999998,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/13.wav"
+  },
+  {
+   "start": 28.596875999999998,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/14.wav"
+  },
+  {
+   "start": 31.484209,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/15.wav"
+  },
+  {
+   "start": 32.670667,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/16.wav"
+  },
+  {
+   "start": 35.608375,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/17.wav"
+  },
+  {
+   "start": 38.977417,
+   "wav": "/home/user/japanlongtalk/episodes/ep03_eatin/output/work/clips/18.wav"
+  }
+ ],
+ "chimes": [
+  5.383916
+ ]
+}

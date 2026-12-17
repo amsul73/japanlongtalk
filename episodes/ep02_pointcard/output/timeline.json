@@ -1,0 +1,333 @@
+{
+ "total": 47.360335000000006,
+ "cuts": [
+  {
+   "start": 0.0,
+   "name": "ep02_cut01_street",
+   "end": 5.485792
+  },
+  {
+   "start": 5.485792,
+   "name": "ep02_cut02_shelf",
+   "end": 10.834292
+  },
+  {
+   "start": 10.834292,
+   "name": "ep02_cut03_counter",
+   "end": 15.172667
+  },
+  {
+   "start": 15.172667,
+   "name": "ep02_cut04_confused",
+   "end": 17.844792
+  },
+  {
+   "start": 17.844792,
+   "name": "ep02_cut05_whisper",
+   "end": 26.804167
+  },
+  {
+   "start": 26.804167,
+   "name": "ep02_cut06_pay",
+   "end": 41.701294000000004
+  },
+  {
+   "start": 41.701294000000004,
+   "name": "ep02_cut07_ending",
+   "end": 47.360335000000006
+  }
+ ],
+ "scenes": [
+  {
+   "start": 0.0,
+   "jp": "昼の道",
+   "kr": "낮 거리",
+   "end": 5.485792
+  },
+  {
+   "start": 5.485792,
+   "jp": "コンビニ・店内",
+   "kr": "편의점 안",
+   "end": 10.834292
+  },
+  {
+   "start": 10.834292,
+   "jp": "コンビニ・レジ",
+   "kr": "편의점 계산대",
+   "end": 41.701294000000004
+  },
+  {
+   "start": 41.701294000000004,
+   "jp": "昼の道",
+   "kr": "낮 거리",
+   "end": 47.360335000000006
+  }
+ ],
+ "subs": [
+  {
+   "id": "01",
+   "start": 0.8,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "のど、かわいたね。",
+   "kr": "목마르다.",
+   "end": 2.682792
+  },
+  {
+   "id": "02",
+   "start": 2.682792,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "うん。お茶、買おう！",
+   "kr": "응. 차 사자!",
+   "end": 5.485792
+  },
+  {
+   "id": "03",
+   "start": 6.485792,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "いらっしゃいませ。",
+   "kr": "어서 오세요.",
+   "end": 7.979792
+  },
+  {
+   "id": "04",
+   "start": 7.979792,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "お茶と…おにぎりも！",
+   "kr": "차랑… 주먹밥도!",
+   "end": 10.834292
+  },
+  {
+   "id": "05",
+   "start": 10.834292,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "これ、お願いします。",
+   "kr": "이거 계산해 주세요.",
+   "end": 12.853209
+  },
+  {
+   "id": "06",
+   "start": 12.853209,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "ポイントカードはお持ちですか？",
+   "kr": "포인트 카드 있으세요?",
+   "end": 15.172667
+  },
+  {
+   "id": "07",
+   "start": 15.172667,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "ポ、ポイント…？",
+   "kr": "포, 포인트…?",
+   "end": 17.844792
+  },
+  {
+   "id": "08",
+   "start": 17.844792,
+   "who": "ミサキ・ひそひそ",
+   "color": "#e07a8f",
+   "jp": "「カード、ありますか？」って意味だよ。",
+   "kr": "'카드 있으세요?'라는 뜻이야.",
+   "end": 20.678042
+  },
+  {
+   "id": "09",
+   "start": 20.678042,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "あ！持ってないです。",
+   "kr": "아! 없어요.",
+   "end": 23.020167
+  },
+  {
+   "id": "10",
+   "start": 23.020167,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "お作りしましょうか？",
+   "kr": "만들어 드릴까요?",
+   "end": 24.77675
+  },
+  {
+   "id": "11",
+   "start": 24.77675,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "いえ、大丈夫です。",
+   "kr": "아뇨, 괜찮아요.",
+   "end": 26.804167
+  },
+  {
+   "id": "12",
+   "start": 26.804167,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "お会計、450円です。",
+   "kr": "계산은 450엔입니다.",
+   "end": 29.58523
+  },
+  {
+   "id": "13",
+   "start": 29.58523,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "はい、千円です。",
+   "kr": "네, 천 엔이요.",
+   "end": 31.557022
+  },
+  {
+   "id": "14",
+   "start": 31.557022,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "千円、お預かりします。",
+   "kr": "천 엔 받았습니다.",
+   "end": 33.815084999999996
+  },
+  {
+   "id": "15",
+   "start": 33.815084999999996,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "550円のお返しです。",
+   "kr": "거스름돈 550엔입니다.",
+   "end": 36.245835
+  },
+  {
+   "id": "16",
+   "start": 36.245835,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "レシートはいりますか？",
+   "kr": "영수증 필요하세요?",
+   "end": 38.084127
+  },
+  {
+   "id": "17",
+   "start": 38.084127,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "はい、ください。",
+   "kr": "네, 주세요.",
+   "end": 39.813919000000006
+  },
+  {
+   "id": "18",
+   "start": 39.813919000000006,
+   "who": "店員",
+   "color": "#3fa66b",
+   "jp": "ありがとうございました。",
+   "kr": "감사합니다.",
+   "end": 41.701294000000004
+  },
+  {
+   "id": "19",
+   "start": 41.701294000000004,
+   "who": "ミサキ",
+   "color": "#e07a8f",
+   "jp": "ポイントカード、便利だよ。",
+   "kr": "포인트 카드, 편리해.",
+   "end": 44.201252000000004
+  },
+  {
+   "id": "20",
+   "start": 44.201252000000004,
+   "who": "ジュン",
+   "color": "#4a8fd8",
+   "jp": "じゃあ、次は作る！",
+   "kr": "그럼 다음엔 만들래!",
+   "end": 47.360335000000006
+  }
+ ],
+ "clips": [
+  {
+   "start": 0.8,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/01.wav"
+  },
+  {
+   "start": 2.682792,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/02.wav"
+  },
+  {
+   "start": 6.485792,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/03.wav"
+  },
+  {
+   "start": 7.979792,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/04.wav"
+  },
+  {
+   "start": 10.834292,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/05.wav"
+  },
+  {
+   "start": 12.853209,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/06.wav"
+  },
+  {
+   "start": 15.172667,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/07.wav"
+  },
+  {
+   "start": 17.844792,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/08.wav"
+  },
+  {
+   "start": 20.678042,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/09.wav"
+  },
+  {
+   "start": 23.020167,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/10.wav"
+  },
+  {
+   "start": 24.77675,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/11.wav"
+  },
+  {
+   "start": 26.804167,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/12.wav"
+  },
+  {
+   "start": 29.58523,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/13.wav"
+  },
+  {
+   "start": 31.557022,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/14.wav"
+  },
+  {
+   "start": 33.815084999999996,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/15.wav"
+  },
+  {
+   "start": 36.245835,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/16.wav"
+  },
+  {
+   "start": 38.084127,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/17.wav"
+  },
+  {
+   "start": 39.813919000000006,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/18.wav"
+  },
+  {
+   "start": 41.701294000000004,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/19.wav"
+  },
+  {
+   "start": 44.201252000000004,
+   "wav": "/home/user/japanlongtalk/episodes/ep02_pointcard/output/work/clips/20.wav"
+  }
+ ],
+ "chimes": [
+  5.485792
+ ]
+}
