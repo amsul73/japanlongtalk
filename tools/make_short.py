@@ -145,6 +145,27 @@ def build_audio(tl, out, bgm=None):
              f'[0:a][bg]amix=inputs=2:normalize=0:duration=first,atrim=0:{T:.3f},alimiter=limit=0.84:level=disabled[out]',
              '-map', '[out]', '-ar', '48000', '-c:a', 'pcm_s16le', str(out)])
 
+MAX_MB = 9.5      # keep every upload under 10 MB (the PC uploader's file limit)
+TARGET_MB = 9.0
+
+def fit_size(out):
+    """Re-encode the video stream (2-pass) so the file stays under MAX_MB; audio is copied."""
+    if out.stat().st_size <= MAX_MB * 1e6:
+        return
+    dur = duration(out)
+    abr = float(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
+                                'stream=bit_rate', '-of', 'csv=p=0', str(out)],
+                               capture_output=True, text=True).stdout.strip() or 192000)
+    vbr = int(TARGET_MB * 8e6 / dur - abr - 30000)          # 30k for container overhead
+    tmp = out.with_name(out.stem + '.fit.mp4')
+    log = out.parent / 'work' / 'x264pass'
+    common = ['ffmpeg', '-y', '-loglevel', 'error', '-i', str(out), '-c:v', 'libx264', '-preset', 'slow',
+              '-b:v', str(vbr), '-pix_fmt', 'yuv420p', '-passlogfile', str(log)]
+    run(common + ['-pass', '1', '-an', '-f', 'mp4', '/dev/null' if sys.platform != 'win32' else 'NUL'])
+    run(common + ['-pass', '2', '-c:a', 'copy', '-movflags', '+faststart', str(tmp)])
+    tmp.replace(out)
+    print(f'   size fitted: {out.stat().st_size / 1e6:.2f} MB (video {vbr // 1000} kb/s)')
+
 def build_video(ep, tl, ov, audio, out):
     args, f = [], []
     for i, c in enumerate(tl['cuts']):
@@ -198,6 +219,7 @@ def main():
     build_audio(tl, work / 'audio.wav', bgm)
     out = out_dir / (sys.argv[4] if len(sys.argv) > 4 else 'short.mp4')
     build_video(ep, tl, work / 'overlays', work / 'audio.wav', out)
+    fit_size(out)
     (out_dir / 'timeline.json').write_text(json.dumps(tl, ensure_ascii=False, indent=1), encoding='utf-8')
     print(f'-> {out.relative_to(ROOT)} ({duration(out):.1f}s)')
 
